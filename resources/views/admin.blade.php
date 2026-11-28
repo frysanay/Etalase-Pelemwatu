@@ -118,9 +118,6 @@
     <a href="/" class="sidebar-nav-item" style="text-decoration:none;">
       <i class="bi bi-house-door"></i><span>Kembali ke Website</span>
     </a>
-    <button type="button" class="sidebar-nav-item text-danger border-0 bg-transparent w-100 text-start" id="sidebarNavLogout" style="cursor:pointer;">
-      <i class="bi bi-box-arrow-right text-danger"></i><span class="text-danger fw-semibold">Keluar (Logout)</span>
-    </button>
   </nav>
   <div class="sidebar-footer">
     <div class="sidebar-user">
@@ -129,9 +126,6 @@
         <span class="uname">Administrator</span>
         <span class="urole">Admin Desa</span>
       </div>
-      <button type="button" class="btn-logout-sidebar" id="btnLogoutSidebar" title="Keluar / Logout">
-        <i class="bi bi-box-arrow-right"></i>
-      </button>
     </div>
   </div>
 </aside>
@@ -706,19 +700,74 @@
     <div class="admin-section" id="section-perangkat">
       <div class="admin-page-header"><h2>Perangkat Desa</h2><p>Data perangkat Desa Pelemwatu.</p></div>
       <div class="admin-card">
-        <div class="admin-card-body text-center py-5">
-          <div style="width:80px;height:80px;background:rgba(9,74,116,.07);border-radius:50%;
-                      display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;">
-            <i class="bi bi-person-badge" style="font-size:2rem;color:var(--clr-blue);"></i>
-          </div>
-          <h5 style="color:var(--clr-blue);">Data Belum Tersedia</h5>
-          <p style="color:var(--text-mid);max-width:420px;margin:0 auto 1.5rem;">
-            Informasi perangkat desa akan ditambahkan setelah data resmi tersedia dari pemerintah Desa Pelemwatu.
-            Data tidak akan dibuat tanpa sumber resmi yang dapat diverifikasi.
-          </p>
-          <button class="btn-primary-custom" id="btnHubungiPengelola">
-            <i class="bi bi-envelope"></i> Hubungi Pengelola
+        <div class="admin-card-header">
+          <h5><i class="bi bi-person-badge me-2" style="color:var(--clr-orange);"></i>Daftar Perangkat Desa</h5>
+          <button type="button" class="btn-tambah-potensi" id="btnTambahPerangkat">
+            <i class="bi bi-plus-lg"></i> Tambah Perangkat
           </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table admin-table mb-0" id="tabelPerangkat">
+            <thead>
+              <tr><th>Foto</th><th>Nama</th><th>Jabatan</th><th>Urutan</th><th class="text-end">Aksi</th></tr>
+            </thead>
+            <tbody>
+              <tr class="empty-row text-center"><td colspan="5" class="py-4 text-muted">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Modal Perangkat Desa -->
+      <div class="modal fade" id="modalPerangkat" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header" style="border-bottom:1px solid var(--border);">
+              <h5 class="modal-title" id="modalPerangkatTitle" style="color:var(--clr-blue);">
+                <i class="bi bi-person-badge me-2" style="color:var(--clr-orange);"></i>Tambah Perangkat Desa
+              </h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <input type="hidden" id="perangkatEditId">
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color:var(--clr-blue);">Nama <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="perangkatNama" placeholder="Nama perangkat desa" maxlength="100">
+                <div class="invalid-feedback" id="perangkatNamaErr"></div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color:var(--clr-blue);">Jabatan <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="perangkatJabatan" placeholder="Jabatan" maxlength="100">
+                <div class="invalid-feedback" id="perangkatJabatanErr"></div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color:var(--clr-blue);">Urutan</label>
+                <input type="number" class="form-control" id="perangkatUrutan" placeholder="Opsional" min="0" max="9999">
+                <div class="form-text text-muted" style="font-size:.8rem;">Angka kecil tampil lebih dulu. Kosongkan untuk ditaruh paling akhir.</div>
+                <div class="invalid-feedback" id="perangkatUrutanErr"></div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" style="color:var(--clr-blue);">Foto</label>
+                <input type="file" class="form-control" id="perangkatFoto" accept=".jpg,.jpeg,.png,.webp">
+                <div class="form-text text-muted" style="font-size:.8rem;">Opsional. JPG/PNG/WebP, maks 2 MB.</div>
+                <div class="invalid-feedback" id="perangkatFotoErr"></div>
+              </div>
+              <div class="mb-0" id="perangkatFotoPreviewWrap" style="display:none;">
+                <label class="form-label fw-semibold" style="color:var(--clr-blue);">Foto Saat Ini</label>
+                <div class="mb-2"><img id="perangkatFotoPreview" class="perangkat-thumb-preview" alt="Foto perangkat"></div>
+                <div class="form-check">
+                  <input type="checkbox" class="form-check-input" id="perangkatHapusFoto">
+                  <label class="form-check-label" for="perangkatHapusFoto" style="font-size:.88rem;">Hapus foto</label>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer" style="border-top:1px solid var(--border);">
+              <button type="button" class="btn-outline-custom" data-bs-dismiss="modal">Batal</button>
+              <button type="button" class="btn-primary-custom" id="btnSimpanPerangkat">
+                <i class="bi bi-save me-1"></i>Simpan
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -891,12 +940,7 @@
             <span class="peng-menu-label">Tentang Aplikasi</span>
             <i class="bi bi-chevron-right peng-menu-arrow"></i>
           </button>
-          <div class="peng-menu-divider"></div>
-          <button class="peng-menu-row" id="peng-btn-keluar">
-            <span class="peng-menu-icon" style="background:rgba(176,42,55,.1);color:#b02a37;"><i class="bi bi-box-arrow-right"></i></span>
-            <span class="peng-menu-label" style="color:#b02a37;">Keluar</span>
-            <i class="bi bi-chevron-right peng-menu-arrow" style="color:#b02a37;"></i>
-          </button>
+
         </div>
       </div><!-- /peng-home -->
 
@@ -1307,7 +1351,52 @@ document.getElementById('sidebarOverlay').addEventListener('click', function(){
 /* ── Dashboard shortcuts ── */
 document.getElementById('btnLihatSemua').addEventListener('click',function(){switchSection('verifikasi');});
 document.getElementById('btnGoSettings').addEventListener('click',function(){switchSection('pengaturan');});
-document.getElementById('btnExport').addEventListener('click',function(){showAdminToast('Fitur export data belum tersedia.','info');});
+document.getElementById('btnExport').addEventListener('click', async function () {
+  var btn = this;
+  var span = btn.querySelector('span');
+  var origText = span ? span.textContent : 'Export Data';
+  btn.disabled = true;
+  if (span) span.textContent = 'Mengunduh...';
+
+  var apiBase = (window.location.protocol === 'file:' || window.location.port === '5500')
+    ? 'http://localhost:8000/api'
+    : (window.location.port === '3000' ? 'http://localhost:3000/api' : '/api');
+
+  var tok = null;
+  try {
+    var sess = localStorage.getItem('ep_admin_session') || sessionStorage.getItem('ep_admin_session');
+    if (sess) tok = JSON.parse(sess).token || null;
+  } catch (e) {}
+
+  try {
+    var res = await fetch(apiBase + '/admin/export/potensi', {
+      method: 'GET',
+      headers: { 'Accept': 'text/csv', 'Authorization': tok ? 'Bearer ' + tok : '' }
+    });
+
+    if (res.status === 401) { showAdminToast('Sesi habis, silakan login ulang.', 'error'); return; }
+    if (res.status === 403) { showAdminToast('Anda tidak punya akses untuk mengekspor data.', 'error'); return; }
+    if (res.status === 429) { showAdminToast('Terlalu sering mengekspor, coba lagi sebentar.', 'error'); return; }
+    if (!res.ok) { showAdminToast('Gagal mengekspor data. Coba lagi.', 'error'); return; }
+
+    var disposition = res.headers.get('Content-Disposition') || '';
+    var match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+    var fname = match ? match[1].replace(/['"]/g, '') : 'potensi.csv';
+
+    var blob = await res.blob();
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = fname; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showAdminToast('Data berhasil diekspor.', 'success');
+  } catch (err) {
+    showAdminToast('Gagal mengekspor data. Coba lagi.', 'error');
+  } finally {
+    btn.disabled = false;
+    if (span) span.textContent = origText;
+  }
+});
 var btnHubungiPengelola = document.getElementById('btnHubungiPengelola');
 if (btnHubungiPengelola) {
   btnHubungiPengelola.addEventListener('click', function () {
@@ -1820,6 +1909,115 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
     body.appendChild(actions);
     wrap.appendChild(body);
 
+    function showRejectDialog(namaPotensi, onConfirm, triggerBtn) {
+      if (document.getElementById('adm-reject-overlay')) return;
+      if (!document.getElementById('adm-reject-style')) {
+        var s = document.createElement('style');
+        s.id = 'adm-reject-style';
+        s.textContent = [
+          '#adm-reject-overlay{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1rem;}',
+          '#adm-reject-box{background:var(--adm-card-bg,#fff);border:1px solid var(--adm-card-border,#e2e8f0);border-radius:.75rem;box-shadow:var(--adm-card-shadow-hover,0 10px 30px rgba(15,23,42,.12));width:100%;max-width:440px;padding:1.5rem;display:flex;flex-direction:column;gap:.75rem;}',
+          '#adm-reject-box h2{margin:0;font-size:1.1rem;font-weight:700;color:var(--adm-text-title,#094a74);}',
+          '#adm-reject-box p{margin:0;font-size:.9rem;color:var(--adm-text-muted,#64748b);line-height:1.5;}',
+          '#adm-reject-box label{font-size:.85rem;font-weight:600;color:var(--adm-text-body,#1e293b);}',
+          '#adm-reject-textarea{width:100%;box-sizing:border-box;padding:.5rem .75rem;border-radius:.5rem;border:1.5px solid var(--adm-input-border,#cbd5e1);background:var(--adm-input-bg,#f8fafc);color:var(--adm-input-text,#0f172a);font-size:.88rem;resize:vertical;min-height:80px;font-family:inherit;}',
+          '#adm-reject-textarea:focus{outline:none;border-color:#3b82f6;}',
+          '#adm-reject-err{font-size:.8rem;color:#dc2626;min-height:1rem;margin-top:-.25rem;}',
+          '#adm-reject-actions{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;}',
+          '#adm-reject-btn-cancel{padding:.45rem 1rem;border-radius:.5rem;border:1.5px solid var(--adm-card-border,#e2e8f0);background:transparent;color:var(--adm-text-body,#1e293b);font-size:.88rem;cursor:pointer;}',
+          '#adm-reject-btn-cancel:hover{background:var(--adm-pill-bg,#f1f5f9);}',
+          '#adm-reject-btn-ok{padding:.45rem 1rem;border-radius:.5rem;border:none;background:#dc2626;color:#fff;font-size:.88rem;font-weight:600;cursor:pointer;}',
+          '#adm-reject-btn-ok:hover{background:#b91c1c;}'
+        ].join('');
+        document.head.appendChild(s);
+      }
+
+      var overlay = document.createElement('div');
+      overlay.id = 'adm-reject-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'adm-reject-title');
+      overlay.setAttribute('aria-describedby', 'adm-reject-desc');
+
+      var box = document.createElement('div');
+      box.id = 'adm-reject-box';
+
+      var title = document.createElement('h2');
+      title.id = 'adm-reject-title';
+      title.textContent = 'Tolak Pendaftaran?';
+
+      var desc = document.createElement('p');
+      desc.id = 'adm-reject-desc';
+      desc.textContent = 'Anda akan menolak pendaftaran ';
+      var strong = document.createElement('strong');
+      strong.textContent = '\u201c' + namaPotensi + '\u201d';
+      desc.appendChild(strong);
+      desc.appendChild(document.createTextNode('. Status potensi akan berubah menjadi Ditolak.'));
+
+      var label = document.createElement('label');
+      label.setAttribute('for', 'adm-reject-textarea');
+      label.textContent = 'Alasan penolakan (wajib diisi)';
+
+      var textarea = document.createElement('textarea');
+      textarea.id = 'adm-reject-textarea';
+      textarea.maxLength = 1000;
+      textarea.rows = 3;
+
+      var errMsg = document.createElement('div');
+      errMsg.id = 'adm-reject-err';
+      errMsg.setAttribute('aria-live', 'polite');
+
+      var actions = document.createElement('div');
+      actions.id = 'adm-reject-actions';
+
+      var btnCancel = document.createElement('button');
+      btnCancel.id = 'adm-reject-btn-cancel';
+      btnCancel.type = 'button';
+      btnCancel.textContent = 'Batal';
+
+      var btnOk = document.createElement('button');
+      btnOk.id = 'adm-reject-btn-ok';
+      btnOk.type = 'button';
+      btnOk.textContent = 'Ya, Tolak';
+
+      actions.appendChild(btnCancel);
+      actions.appendChild(btnOk);
+      box.appendChild(title);
+      box.appendChild(desc);
+      box.appendChild(label);
+      box.appendChild(textarea);
+      box.appendChild(errMsg);
+      box.appendChild(actions);
+      overlay.appendChild(box);
+      document.body.appendChild(overlay);
+      textarea.focus();
+
+      function closeDialog() {
+        overlay.remove();
+        if (triggerBtn) triggerBtn.focus();
+      }
+
+      function handleKeydown(e) {
+        if (e.key === 'Escape') { closeDialog(); document.removeEventListener('keydown', handleKeydown); }
+      }
+      document.addEventListener('keydown', handleKeydown);
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) { closeDialog(); document.removeEventListener('keydown', handleKeydown); }
+      });
+      btnCancel.addEventListener('click', function () {
+        closeDialog(); document.removeEventListener('keydown', handleKeydown);
+      });
+      btnOk.addEventListener('click', function () {
+        var reason = textarea.value.trim();
+        if (!reason) { errMsg.textContent = 'Alasan penolakan wajib diisi.'; textarea.focus(); return; }
+        errMsg.textContent = '';
+        document.removeEventListener('keydown', handleKeydown);
+        closeDialog();
+        onConfirm(reason);
+      });
+    }
+
     function send(status, reason, doneMsg, toastType) {
       ok.disabled = no.disabled = true;
       var payload = { status: status };
@@ -1844,11 +2042,9 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
       send('approved', null, 'Potensi berhasil diverifikasi dan diaktifkan.', 'success');
     });
     no.addEventListener('click', function () {
-      var reason = window.prompt('Alasan penolakan (wajib diisi):');
-      if (reason === null) return;
-      reason = reason.trim();
-      if (!reason) { showAdminToast('Alasan penolakan wajib diisi.', 'error'); return; }
-      send('rejected', reason, 'Pendaftaran telah ditolak.', 'error');
+      showRejectDialog(p.name, function (reason) {
+        send('rejected', reason, 'Pendaftaran telah ditolak.', 'error');
+      }, no);
     });
     return wrap;
   }
@@ -2616,24 +2812,11 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
 
   pengBack.addEventListener('click', goBack);
 
-  /* â”€â”€â”€ Keluar â”€â”€â”€ */
-  document.getElementById('peng-btn-keluar').addEventListener('click', function () {
-    // Gunakan fungsi logout yang sudah ada di auth.js jika tersedia
-    var logoutBtn = document.getElementById('btnLogoutSidebar');
-    if (logoutBtn) { logoutBtn.click(); return; }
-    if (confirm('Apakah Anda yakin ingin keluar?')) {
-      localStorage.removeItem('adminLoggedIn');
-      localStorage.removeItem('adminUser');
-      localStorage.removeItem('ep_admin_session');
-      sessionStorage.removeItem('ep_admin_session');
-      window.location.replace('/login');
-    }
-  });
-
   /* â”€â”€â”€ Tampilan & Maintenance â”€â”€â”€ */
   document.getElementById('peng-open-tampilan').addEventListener('click', function () {
     openPanel('Tampilan & Maintenance', 'tmpl-tampilan', function () {
       bindToggles();
+      initMaintenanceToggle();
     });
   });
 
@@ -2659,9 +2842,155 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
   /* â”€â”€â”€ Toggle change handler â”€â”€â”€ */
   function bindToggles() {
     pengBody.querySelectorAll('.form-check-input[type=checkbox]').forEach(function (cb) {
+      if (cb.id === 'toggleMaintenance') return;
       cb.addEventListener('change', function () {
         showAdminToast('Pengaturan diperbarui.', 'info');
       });
+    });
+  }
+
+  function showMaintenanceDialog(onLanjut, onTidak) {
+    if (document.getElementById('ep-mnt-overlay')) return;
+    if (!document.getElementById('ep-mnt-dialog-style')) {
+      var s = document.createElement('style');
+      s.id = 'ep-mnt-dialog-style';
+      s.textContent = [
+        '#ep-mnt-overlay{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1rem;}',
+        '#ep-mnt-box{background:var(--adm-card-bg,#fff);color:var(--adm-text-title,#0f172a);border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.22);padding:1.75rem 1.5rem;width:100%;max-width:420px;font-family:inherit;text-align:center;}',
+        '.ep-mnt-icon{width:56px;height:56px;border-radius:50%;background:rgba(242,99,15,.12);display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem;}',
+        '.ep-mnt-icon i{font-size:1.6rem;color:var(--clr-orange,#f2630f);}',
+        '#ep-mnt-box h2{margin:0 0 .5rem;font-size:1.1rem;font-weight:700;color:var(--adm-text-title,#0f172a);}',
+        '#ep-mnt-box p{margin:0 0 1.5rem;font-size:.9rem;color:var(--adm-text-mid,#475569);line-height:1.55;}',
+        '.ep-mnt-actions{display:flex;gap:.75rem;justify-content:center;}',
+        '.ep-mnt-actions button{padding:.5rem 1.25rem;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;border:none;transition:opacity .15s;}',
+        '#ep-mnt-btn-tidak{background:var(--adm-bg,#f1f5f9);color:var(--adm-text-title,#0f172a);border:1px solid var(--border,#e2e8f0)!important;}',
+        '#ep-mnt-btn-lanjut{background:var(--clr-orange,#f2630f);color:#fff;}',
+        '#ep-mnt-btn-tidak:hover{opacity:.8;}#ep-mnt-btn-lanjut:hover{opacity:.88;}'
+      ].join('');
+      document.head.appendChild(s);
+    }
+
+    var overlay = document.createElement('div');
+    overlay.id = 'ep-mnt-overlay';
+    overlay.setAttribute('role', 'alertdialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'ep-mnt-title');
+    overlay.setAttribute('aria-describedby', 'ep-mnt-desc');
+
+    overlay.innerHTML = [
+      '<div id="ep-mnt-box">',
+        '<div class="ep-mnt-icon"><i class="bi bi-tools" aria-hidden="true"></i></div>',
+        '<h2 id="ep-mnt-title">Aktifkan Mode Maintenance?</h2>',
+        '<p id="ep-mnt-desc">Pengunjung akan melihat halaman pemeliharaan. Panel admin dan halaman login tetap bisa diakses.</p>',
+        '<div class="ep-mnt-actions">',
+          '<button id="ep-mnt-btn-tidak" type="button">Tidak</button>',
+          '<button id="ep-mnt-btn-lanjut" type="button">Lanjut</button>',
+        '</div>',
+      '</div>'
+    ].join('');
+
+    document.body.appendChild(overlay);
+
+    var btnTidak  = document.getElementById('ep-mnt-btn-tidak');
+    var btnLanjut = document.getElementById('ep-mnt-btn-lanjut');
+    var focusable = [btnTidak, btnLanjut];
+
+    btnTidak.focus();
+
+    function close() {
+      document.removeEventListener('keydown', onKey);
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    }
+
+    function onKey(ev) {
+      if (ev.key === 'Escape') {
+        close();
+        if (typeof onTidak === 'function') onTidak();
+        return;
+      }
+      if (ev.key === 'Tab') {
+        ev.preventDefault();
+        var idx = focusable.indexOf(document.activeElement);
+        if (ev.shiftKey) focusable[idx <= 0 ? focusable.length - 1 : idx - 1].focus();
+        else focusable[(idx + 1) % focusable.length].focus();
+      }
+    }
+    document.addEventListener('keydown', onKey);
+
+    overlay.addEventListener('click', function (ev) {
+      if (ev.target === overlay) { close(); if (typeof onTidak === 'function') onTidak(); }
+    });
+    btnTidak.addEventListener('click', function () {
+      close();
+      if (typeof onTidak === 'function') onTidak();
+    });
+    btnLanjut.addEventListener('click', function () {
+      close();
+      if (typeof onLanjut === 'function') onLanjut();
+    });
+  }
+
+  function initMaintenanceToggle() {
+    var sw = pengBody.querySelector('#toggleMaintenance');
+    if (!sw) return;
+    sw.disabled = true;
+    fetch(API_BASE + '/admin/maintenance', { headers: authHeaders(false) })
+      .then(function (r) {
+        if (handle401(r)) return null;
+        return r.json();
+      })
+      .then(function (res) {
+        if (!res) return;
+        if (res.status === 'success' && res.data) {
+          sw.checked = !!res.data.enabled;
+        }
+        sw.disabled = false;
+      })
+      .catch(function () {
+        sw.disabled = false;
+        showAdminToast('Gagal memuat status maintenance.', 'error');
+      });
+
+    function kirimStatus(enabled) {
+      sw.disabled = true;
+      fetch(API_BASE + '/admin/maintenance', {
+        method: 'PUT',
+        headers: authHeaders(true),
+        body: JSON.stringify({ enabled: enabled })
+      })
+        .then(function (r) {
+          if (handle401(r)) { sw.checked = !enabled; sw.disabled = false; return null; }
+          return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+        })
+        .then(function (x) {
+          if (!x) return;
+          try {
+            if (x.ok && x.j && x.j.status === 'success') {
+              showAdminToast(enabled ? 'Mode maintenance diaktifkan.' : 'Mode maintenance dinonaktifkan.', 'success');
+            } else {
+              sw.checked = !enabled;
+              showAdminToast(extractApiError(x.j) || 'Gagal mengubah mode maintenance.', 'error');
+            }
+          } catch (ignore) {}
+          sw.disabled = false;
+        })
+        .catch(function () {
+          sw.checked = !enabled;
+          sw.disabled = false;
+          showAdminToast('Gagal mengubah mode maintenance.', 'error');
+        });
+    }
+
+    sw.addEventListener('change', function () {
+      if (sw.checked) {
+        sw.checked = false;
+        showMaintenanceDialog(
+          function () { sw.checked = true; kirimStatus(true); },
+          function () { sw.focus(); }
+        );
+      } else {
+        kirimStatus(false);
+      }
     });
   }
 
@@ -3447,6 +3776,251 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
 
   loadProfilDesa();
 })();
+
+/* ── Perangkat Desa CRUD ── */
+(function () {
+  'use strict';
+  var API_BASE = (window.location.protocol === 'file:' || window.location.port === '5500')
+    ? 'http://localhost:8000/api'
+    : (window.location.port === '3000' ? 'http://localhost:3000/api' : '/api');
+
+  var tbody = document.querySelector('#tabelPerangkat tbody');
+  if (!tbody) return;
+
+  var modalEl    = document.getElementById('modalPerangkat');
+  var modalTitle = document.getElementById('modalPerangkatTitle');
+  var btnTambah  = document.getElementById('btnTambahPerangkat');
+  var btnSimpan  = document.getElementById('btnSimpanPerangkat');
+
+  var fId        = document.getElementById('perangkatEditId');
+  var fNama      = document.getElementById('perangkatNama');
+  var fJabatan   = document.getElementById('perangkatJabatan');
+  var fUrutan    = document.getElementById('perangkatUrutan');
+  var fFoto      = document.getElementById('perangkatFoto');
+  var fHapusFoto = document.getElementById('perangkatHapusFoto');
+  var previewW   = document.getElementById('perangkatFotoPreviewWrap');
+  var previewImg = document.getElementById('perangkatFotoPreview');
+
+  function escapeHtml(s) {
+    if (s == null) return '';
+    return String(s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function getToken() {
+    try {
+      var s = localStorage.getItem('ep_admin_session') || sessionStorage.getItem('ep_admin_session');
+      if (s) return JSON.parse(s).token || null;
+    } catch(e){}
+    return null;
+  }
+  function hdrs(json) {
+    var h = { 'Accept': 'application/json' };
+    if (json) h['Content-Type'] = 'application/json';
+    var t = getToken(); if (t) h['Authorization'] = 'Bearer ' + t;
+    return h;
+  }
+
+  var _data = [];
+
+  function loadPerangkat() {
+    tbody.innerHTML = '<tr class="empty-row text-center"><td colspan="5" class="py-4 text-muted">Memuat data...</td></tr>';
+    fetch(API_BASE + '/perangkat-desa', { headers: hdrs(false) })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        _data = (res && Array.isArray(res.data)) ? res.data : [];
+        renderTable();
+      })
+      .catch(function() {
+        tbody.innerHTML = '<tr class="text-center"><td colspan="5" class="py-4 text-danger">Gagal memuat data.</td></tr>';
+      });
+  }
+
+  function renderTable() {
+    tbody.innerHTML = '';
+    if (!_data.length) {
+      tbody.innerHTML = '<tr class="empty-row text-center"><td colspan="5" class="py-4 text-muted">Belum ada data perangkat desa.</td></tr>';
+      return;
+    }
+    _data.forEach(function(p) {
+      var tr = document.createElement('tr');
+      var safeSrc = p.foto ? (window.sanitizeSrc ? window.sanitizeSrc(p.foto) : p.foto) : '';
+      var fotoTd = safeSrc
+        ? '<img src="' + escapeHtml(safeSrc) + '" class="perangkat-thumb-circle" alt="' + escapeHtml(p.nama) + '" onerror="this.outerHTML=\'<i class=\\\'bi bi-person-circle perangkat-thumb-icon\\\'></i>\'">'
+        : '<i class="bi bi-person-circle perangkat-thumb-icon"></i>';
+      tr.innerHTML =
+        '<td>' + fotoTd + '</td>' +
+        '<td>' + escapeHtml(p.nama) + '</td>' +
+        '<td>' + escapeHtml(p.jabatan) + '</td>' +
+        '<td>' + p.sort_order + '</td>' +
+        '<td class="text-end">' +
+          '<button type="button" class="btn btn-sm btn-action btn-edit-perangkat" data-id="' + p.id + '" title="Edit"><i class="bi bi-pencil"></i></button>' +
+          '<button type="button" class="btn btn-sm btn-action btn-hapus-perangkat" data-id="' + p.id + '" data-nama="' + escapeHtml(p.nama) + '" title="Hapus"><i class="bi bi-trash"></i></button>' +
+        '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Delegated click on table
+  tbody.addEventListener('click', function(e) {
+    var btnE = e.target.closest('.btn-edit-perangkat');
+    var btnH = e.target.closest('.btn-hapus-perangkat');
+
+    if (btnE) {
+      var id = parseInt(btnE.dataset.id);
+      var item = _data.find(function(d) { return d.id === id; });
+      if (item) openModal(item);
+    }
+    if (btnH) {
+      var hId = btnH.dataset.id;
+      var nama = btnH.dataset.nama;
+      if (!confirm('Hapus perangkat desa "' + nama + '"? Data tidak bisa dikembalikan.')) return;
+      btnH.disabled = true;
+      fetch(API_BASE + '/perangkat-desa/' + hId, { method: 'DELETE', headers: hdrs(true) })
+        .then(function(r) { return r.json().then(function(j) { return { r: r, j: j }; }); })
+        .then(function(x) {
+          if (x.r.ok) {
+            showAdminToast('Perangkat desa berhasil dihapus.', 'success');
+            loadPerangkat();
+          } else {
+            btnH.disabled = false;
+            showAdminToast(x.j.message || 'Gagal menghapus.', 'error');
+          }
+        })
+        .catch(function() { btnH.disabled = false; showAdminToast('Server tidak dapat dihubungi.', 'error'); });
+    }
+  });
+
+  // Modal
+  function resetModal() {
+    fId.value = '';
+    fNama.value = '';
+    fJabatan.value = '';
+    fUrutan.value = '';
+    fFoto.value = '';
+    fHapusFoto.checked = false;
+    previewW.style.display = 'none';
+    previewImg.src = '';
+    clearErrors();
+  }
+  function clearErrors() {
+    [fNama, fJabatan, fUrutan, fFoto].forEach(function(el) { el.classList.remove('is-invalid'); });
+    document.querySelectorAll('#modalPerangkat .invalid-feedback').forEach(function(el) { el.textContent = ''; });
+  }
+  function setError(el, errEl, msg) {
+    el.classList.add('is-invalid');
+    document.getElementById(errEl).textContent = msg;
+  }
+
+  function openModal(item) {
+    resetModal();
+    if (item) {
+      modalTitle.innerHTML = '<i class="bi bi-person-badge me-2" style="color:var(--clr-orange);"></i>Edit Perangkat Desa';
+      fId.value = item.id;
+      fNama.value = item.nama;
+      fJabatan.value = item.jabatan;
+      fUrutan.value = item.sort_order;
+      if (item.foto) {
+        previewW.style.display = '';
+        var safeSrc = window.sanitizeSrc ? window.sanitizeSrc(item.foto) : item.foto;
+        previewImg.src = safeSrc;
+      }
+    } else {
+      modalTitle.innerHTML = '<i class="bi bi-person-badge me-2" style="color:var(--clr-orange);"></i>Tambah Perangkat Desa';
+    }
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+
+  btnTambah.addEventListener('click', function() { openModal(null); });
+
+  modalEl.addEventListener('hidden.bs.modal', function() { resetModal(); });
+
+  // Validasi & Simpan
+  btnSimpan.addEventListener('click', function() {
+    clearErrors();
+    var valid = true;
+    var nama = fNama.value.trim();
+    var jabatan = fJabatan.value.trim();
+    var urutanRaw = fUrutan.value.trim();
+    var file = fFoto.files[0] || null;
+
+    if (!nama || nama.length < 3) {
+      setError(fNama, 'perangkatNamaErr', 'Nama minimal 3 karakter.');
+      valid = false;
+    } else if (nama.length > 100) {
+      setError(fNama, 'perangkatNamaErr', 'Nama maksimal 100 karakter.');
+      valid = false;
+    }
+    if (!jabatan || jabatan.length < 2) {
+      setError(fJabatan, 'perangkatJabatanErr', 'Jabatan minimal 2 karakter.');
+      valid = false;
+    } else if (jabatan.length > 100) {
+      setError(fJabatan, 'perangkatJabatanErr', 'Jabatan maksimal 100 karakter.');
+      valid = false;
+    }
+    if (urutanRaw !== '') {
+      var urutanNum = parseInt(urutanRaw, 10);
+      if (isNaN(urutanNum) || urutanNum < 0 || urutanNum > 9999 || String(urutanNum) !== urutanRaw) {
+        setError(fUrutan, 'perangkatUrutanErr', 'Urutan harus bilangan bulat 0–9999.');
+        valid = false;
+      }
+    }
+    if (file) {
+      var ext = file.name.split('.').pop().toLowerCase();
+      if (['jpg','jpeg','png','webp'].indexOf(ext) === -1) {
+        setError(fFoto, 'perangkatFotoErr', 'Format gambar harus JPG, PNG, atau WebP.');
+        valid = false;
+      } else if (file.size > 2 * 1024 * 1024) {
+        setError(fFoto, 'perangkatFotoErr', 'Ukuran gambar maksimal 2 MB.');
+        valid = false;
+      }
+    }
+    if (!valid) return;
+
+    var fd = new FormData();
+    fd.append('nama', nama);
+    fd.append('jabatan', jabatan);
+    if (urutanRaw !== '') fd.append('sort_order', urutanRaw);
+    if (file) fd.append('foto', file);
+    if (fId.value && fHapusFoto.checked) fd.append('hapus_foto', '1');
+
+    var editId = fId.value;
+    var url = editId ? (API_BASE + '/perangkat-desa/' + editId) : (API_BASE + '/perangkat-desa');
+
+    btnSimpan.disabled = true;
+    var h = hdrs(false);
+    // Don't set Content-Type for FormData
+    fetch(url, { method: 'POST', headers: h, body: fd })
+      .then(function(r) { return r.json().then(function(j) { return { r: r, j: j }; }); })
+      .then(function(x) {
+        btnSimpan.disabled = false;
+        if (x.r.ok) {
+          bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+          showAdminToast(editId ? 'Data perangkat desa berhasil diperbarui.' : 'Perangkat desa berhasil ditambahkan.', 'success');
+          loadPerangkat();
+        } else if (x.r.status === 422 && x.j.errors) {
+          var errs = x.j.errors;
+          if (errs.nama)      setError(fNama,    'perangkatNamaErr',    errs.nama[0]);
+          if (errs.jabatan)   setError(fJabatan,  'perangkatJabatanErr', errs.jabatan[0]);
+          if (errs.sort_order) setError(fUrutan,  'perangkatUrutanErr',  errs.sort_order[0]);
+          if (errs.foto)      setError(fFoto,     'perangkatFotoErr',    errs.foto[0]);
+        } else if (x.r.status === 401) {
+          showAdminToast('Sesi berakhir, silakan login ulang.', 'error');
+        } else if (x.r.status === 403) {
+          showAdminToast('Akses ditolak.', 'error');
+        } else {
+          showAdminToast(x.j.message || 'Gagal menyimpan.', 'error');
+        }
+      })
+      .catch(function() { btnSimpan.disabled = false; showAdminToast('Server tidak dapat dihubungi.', 'error'); });
+  });
+
+  // Load on nav click & initial
+  document.querySelectorAll('[data-section="perangkat"],[data-tab-section="perangkat"]').forEach(function(btn) {
+    btn.addEventListener('click', function() { loadPerangkat(); });
+  });
+  loadPerangkat();
+})(); /* end Perangkat Desa IIFE */
 </script>
 <script src="assets/js/utils.js"></script>
 <script src="assets/js/auth.js"></script>

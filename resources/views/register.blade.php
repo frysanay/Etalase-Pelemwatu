@@ -26,6 +26,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   @vite(['resources/css/app.css', 'resources/js/app.js'])
   <link rel="stylesheet" href="assets/css/style.css">
+  @if(config('services.recaptcha.site_key'))
+  <script src="https://www.google.com/recaptcha/api.js?render=explicit&onload=initRecaptcha" async defer></script>
+  @endif
   <style>
     /* ── Halaman: putih ── */
     body.auth-page {
@@ -426,6 +429,7 @@
                 <button type="button" class="btn-eye" data-target="regPasswordConfirm"><i class="bi bi-eye"></i></button>
               </div>
             </div>
+            <div id="recaptchaRegister"></div>
             <button type="submit" class="btn-auth" id="btnRegister">
               <i class="bi bi-person-check"></i>
               <span id="btnRegText">Buat Akun</span>
@@ -465,6 +469,7 @@
                 <button type="button" class="btn-eye" data-target="loginPassword"><i class="bi bi-eye"></i></button>
               </div>
             </div>
+            <div id="recaptchaLogin"></div>
             <button type="submit" class="btn-auth" id="btnLogin">
               <i class="bi bi-box-arrow-in-right"></i>
               <span id="btnLoginText">Masuk</span>
@@ -548,6 +553,27 @@
     ? 'http://localhost:8000/api'
     : (window.location.port === '3000' ? 'http://localhost:3000/api' : '/api');
 
+  /* reCAPTCHA */
+  var RECAPTCHA_SITE_KEY = '{{ config('services.recaptcha.site_key') }}';
+  var rcWidgetRegister = null;
+  var rcWidgetLogin    = null;
+
+  function initRecaptcha() {
+    if (!RECAPTCHA_SITE_KEY || typeof grecaptcha === 'undefined') return;
+    rcWidgetRegister = grecaptcha.render('recaptchaRegister', { sitekey: RECAPTCHA_SITE_KEY });
+    rcWidgetLogin    = grecaptcha.render('recaptchaLogin',    { sitekey: RECAPTCHA_SITE_KEY });
+  }
+
+  function getRecaptchaToken(widgetId) {
+    if (widgetId === null || typeof grecaptcha === 'undefined') return null;
+    return grecaptcha.getResponse(widgetId) || '';
+  }
+
+  function resetRecaptcha(widgetId) {
+    if (widgetId === null || typeof grecaptcha === 'undefined') return;
+    grecaptcha.reset(widgetId);
+  }
+
   /* Sudah login → redirect */
   (function() {
     try {
@@ -617,15 +643,22 @@
     if (pass.length < 8)                      return showAlert('regAlert', 'Password minimal 8 karakter.');
     if (pass !== confirm)                     return showAlert('regAlert', 'Konfirmasi password tidak cocok.');
 
+    if (RECAPTCHA_SITE_KEY) {
+      var rcToken = getRecaptchaToken(rcWidgetRegister);
+      if (!rcToken) return showAlert('regAlert', 'Harap centang verifikasi reCAPTCHA terlebih dahulu.');
+    }
+
     var btn = document.getElementById('btnRegister');
     var txt = document.getElementById('btnRegText');
     btn.disabled = true; txt.textContent = 'Memproses...';
 
     try {
+      var body = { name: nama, phone: phone, email: email, password: pass, password_confirmation: confirm };
+      if (RECAPTCHA_SITE_KEY) body.recaptcha_token = getRecaptchaToken(rcWidgetRegister);
       var res  = await fetch(API_BASE + '/warga/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ name: nama, phone: phone, email: email, password: pass, password_confirmation: confirm })
+        body: JSON.stringify(body)
       });
       var data = await res.json();
 
@@ -642,8 +675,10 @@
         if (k && data.errors[k][0]) msg = data.errors[k][0];
       } else if (data.message) msg = data.message;
       showAlert('regAlert', msg);
+      resetRecaptcha(rcWidgetRegister);
     } catch(err) {
       showAlert('regAlert', 'Server tidak dapat dihubungi. Coba lagi.');
+      resetRecaptcha(rcWidgetRegister);
     }
     btn.disabled = false; txt.textContent = 'Buat Akun';
   });
@@ -659,15 +694,22 @@
     if (!loginId) return showAlert('loginAlert', 'Nomor HP atau email wajib diisi.');
     if (!pass)    return showAlert('loginAlert', 'Password wajib diisi.');
 
+    if (RECAPTCHA_SITE_KEY) {
+      var rcToken = getRecaptchaToken(rcWidgetLogin);
+      if (!rcToken) return showAlert('loginAlert', 'Harap centang verifikasi reCAPTCHA terlebih dahulu.');
+    }
+
     var btn = document.getElementById('btnLogin');
     var txt = document.getElementById('btnLoginText');
     btn.disabled = true; txt.textContent = 'Memverifikasi...';
 
     try {
+      var body = { login: loginId, password: pass };
+      if (RECAPTCHA_SITE_KEY) body.recaptcha_token = getRecaptchaToken(rcWidgetLogin);
       var res  = await fetch(API_BASE + '/warga/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ login: loginId, password: pass })
+        body: JSON.stringify(body)
       });
       var data = await res.json();
 
@@ -682,8 +724,10 @@
       var msg = data.message || 'Nomor HP/email atau password salah.';
       if (res.status === 429) msg = 'Terlalu banyak percobaan. Coba lagi nanti.';
       showAlert('loginAlert', msg);
+      resetRecaptcha(rcWidgetLogin);
     } catch(err) {
       showAlert('loginAlert', 'Server tidak dapat dihubungi. Coba lagi.');
+      resetRecaptcha(rcWidgetLogin);
     }
     btn.disabled = false; txt.textContent = 'Masuk';
   });

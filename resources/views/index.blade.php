@@ -111,6 +111,9 @@
       <button class="profil-nav-btn" data-tab="tab-tentang">
         Tentang Desa
       </button>
+      <button class="profil-nav-btn" data-tab="tab-perangkat">
+        Perangkat Desa
+      </button>
       <button class="profil-nav-btn" data-tab="tab-lokasi">
         Lokasi Desa
       </button>
@@ -257,6 +260,36 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- TAB: Perangkat Desa -->
+    <div class="profil-tab-pane" id="tab-perangkat">
+      @php
+        $perangkatItems = \App\Models\PerangkatDesa::orderBy('sort_order', 'asc')->orderBy('id', 'asc')->get();
+      @endphp
+
+      @if($perangkatItems->isEmpty())
+        <div class="desa-info-card py-5 text-center text-muted" id="perangkatDesaList">
+          <i class="bi bi-person-badge me-2" style="font-size: 2.2rem; display: block; margin-bottom: .6rem; color: var(--clr-text-light);"></i>
+          <span>Belum ada data perangkat desa.</span>
+        </div>
+      @else
+        <div class="perangkat-grid" id="perangkatDesaList">
+          @foreach($perangkatItems as $p)
+            <div class="perangkat-card">
+              <div class="perangkat-foto">
+                @if($p->foto_path)
+                  <img src="{{ \App\Services\MediaStorage::url($p->foto_path) }}" alt="Foto {{ $p->nama }}" loading="lazy" draggable="false">
+                @else
+                  <i class="bi bi-person-circle" aria-hidden="true"></i>
+                @endif
+              </div>
+              <h5 class="perangkat-nama">{{ $p->nama }}</h5>
+              <p class="perangkat-jabatan">{{ $p->jabatan }}</p>
+            </div>
+          @endforeach
+        </div>
+      @endif
     </div>
 
     <!-- TAB: Lokasi -->
@@ -413,7 +446,7 @@
         <div class="layanan-card reveal">
           <h4>Informasi Potensi Warga</h4>
           <p>Temukan informasi lengkap mengenai berbagai potensi lokal yang dimiliki masyarakat Desa Pelemwatu dalam satu katalog digital.</p>
-          <a href="#katalog" class="btn-riviera-custom">
+          <a href="#katalog" class="btn-outline-custom">
             Lihat Katalog
           </a>
         </div>
@@ -478,58 +511,7 @@
 <!-- ============================================================
      FOOTER
      ============================================================ -->
-<footer id="main-footer" class="py-5">
-  <div class="container">
-    <div class="row g-4">
-      <div class="col-lg-4">
-        <div class="footer-brand">
-          EtalasePelemwatu
-        </div>
-        <p class="footer-desc mt-2">
-          {{ $desa['footer_deskripsi'] }}
-        </p>
-        <p class="footer-desc mt-3" style="font-size:.78rem;">&copy; 2026 EtalasePelemwatu &mdash; Platform Digital Desa Pelemwatu</p>
-      </div>
-      <div class="col-sm-4 col-lg-2">
-        <div class="footer-heading">Navigasi</div>
-        <ul class="footer-links">
-          <li><a href="#hero-desa">Beranda</a></li>
-          <li><a href="#profil-desa">Profil Desa</a></li>
-          <li><a href="#pengenalan-etalase">Tentang Etalase</a></li>
-          <li><a href="#katalog">Katalog Potensi</a></li>
-          <li><a href="#layanan">Layanan</a></li>
-          <li><a href="#kontak-section">Kontak</a></li>
-        </ul>
-      </div>
-      <div class="col-sm-4 col-lg-3">
-        <div class="footer-heading">Layanan</div>
-        <ul class="footer-links">
-          <li><a href="/daftar-potensi">Pendaftaran Potensi</a></li>
-          <li><a href="#katalog">Katalog Potensi</a></li>
-          <li><a href="#profil-desa">Informasi Desa</a></li>
-          <li><a href="#kontak-section">Kontak Kami</a></li>
-        </ul>
-      </div>
-      <div class="col-sm-4 col-lg-3">
-        <div class="footer-heading">Informasi</div>
-        <ul class="footer-links">
-          <li><a href="#pengenalan-etalase">Tentang EtalasePelemwatu</a></li>
-          <li><a href="/daftar-potensi">Daftarkan Potensimu</a></li>
-          <li><a href="/admin">Panel Admin</a></li>
-        </ul>
-        <div class="footer-heading mt-4">Alamat</div>
-        <p style="font-size:.82rem;color:rgba(255,255,255,.6);line-height:1.6;">
-          {{ $desa['alamat'] }}
-        </p>
-      </div>
-    </div>
-    <hr class="footer-divider">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <span class="footer-bottom">&copy; 2026 EtalasePelemwatu. Platform Digital Desa Pelemwatu.</span>
-      <span class="footer-bottom">Dikelola oleh Pengelola Desa Pelemwatu</span>
-    </div>
-  </div>
-</footer>
+@include('partials.footer-publik')
 
 <!-- ============================================================
      MODAL DETAIL POTENSI

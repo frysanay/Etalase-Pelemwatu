@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class WargaAuthController extends Controller
@@ -16,6 +17,13 @@ class WargaAuthController extends Controller
      */
     public function register(Request $request)
     {
+        if (! $this->verifyRecaptcha($request)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Verifikasi reCAPTCHA gagal. Silakan coba lagi.',
+            ], 422);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:100'],
             'email' => ['nullable', 'email:rfc', 'max:100', 'unique:users,email'],
@@ -73,6 +81,13 @@ class WargaAuthController extends Controller
      */
     public function login(Request $request)
     {
+        if (! $this->verifyRecaptcha($request)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Verifikasi reCAPTCHA gagal. Silakan coba lagi.',
+            ], 422);
+        }
+
         $data = $request->validate([
             'login' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string', 'max:255'],
@@ -163,5 +178,37 @@ class WargaAuthController extends Controller
                 ],
             ],
         ]);
+    }
+
+    /**
+     * Verifikasi token reCAPTCHA v2 ke server Google.
+     * Mengembalikan true jika secret kosong (fitur nonaktif) atau jika Google mengonfirmasi success.
+     * Fail closed: jika Google tidak bisa dihubungi atau terjadi error, kembalikan false.
+     */
+    private function verifyRecaptcha(Request $request): bool
+    {
+        $secret = config('services.recaptcha.secret');
+
+        if (empty($secret)) {
+            return true;
+        }
+
+        $token = $request->input('recaptcha_token', '');
+
+        if (empty($token)) {
+            return false;
+        }
+
+        try {
+            $response = Http::asForm()->timeout(5)->post('https://www.google.com/recaptcha/api/siteverify', [
+                'secret' => $secret,
+                'response' => $token,
+                'remoteip' => $request->ip(),
+            ]);
+
+            return $response->json('success') === true;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 }

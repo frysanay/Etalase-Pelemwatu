@@ -445,31 +445,7 @@
 </div><!-- /form-page-content -->
 
 <!-- FOOTER -->
-<footer id="main-footer" class="py-4">
-  <div class="container">
-    <div class="row g-3 align-items-center">
-      <div class="col-md-6">
-        <div class="footer-brand" style="font-size:1rem;">
-          <i class="bi bi-shop-window me-2" style="color:var(--clr-yellow);"></i>EtalasePelemwatu
-        </div>
-        <p class="footer-desc mt-1" style="font-size:.8rem;">
-          Platform Digital Potensi Lokal Desa Pelemwatu, Kec. Menganti, Kab. Gresik, Jawa Timur.
-        </p>
-      </div>
-      <div class="col-md-6 text-md-end">
-        <ul class="footer-links d-flex gap-3 justify-content-md-end flex-wrap" style="margin:0;">
-          <li><a href="/">Beranda</a></li>
-          <li><a href="/#katalog">Katalog</a></li>
-          <li><a href="/#kontak-section">Kontak</a></li>
-          <li><a href="/admin">Admin</a></li>
-        </ul>
-      </div>
-    </div>
-
-    <hr class="footer-divider">
-    <div class="footer-bottom">&copy; 2026 EtalasePelemwatu. Platform Digital Desa Pelemwatu.</div>
-  </div>
-</footer>
+@include('partials.footer-publik')
 
 <div id="toastContainer"></div>
 <button id="backToTop" title="Kembali ke atas"><i class="bi bi-arrow-up"></i></button>

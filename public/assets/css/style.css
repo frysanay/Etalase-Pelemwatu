@@ -830,6 +830,7 @@ h1,h2,h3,h4,h5,h6 {
 }
 .footer-brand { color: var(--clr-white); font-size: 1.25rem; font-weight: 800; margin-bottom: .5rem; }
 .footer-desc  { font-size: .85rem; line-height: 1.7; }
+#main-footer .footer-desc { color: rgba(255, 255, 255, .78); }
 .footer-heading { color: #FFFFFF; font-size: .95rem; font-weight: 700; margin-bottom: 1rem; }
 .footer-links { list-style: none; padding: 0; margin: 0; }
 .footer-links li { margin-bottom: .5rem; }
@@ -3327,3 +3328,65 @@ a.btn-nav-daftar,
 
 /* dropdown menu */
 .dropdown-menu { border-radius: 14px !important; }
+
+/* Perangkat Desa (kartu) */
+.perangkat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1.25rem;
+}
+.perangkat-card {
+  background: #fff;
+  border: 1px solid var(--clr-border);
+  border-radius: 16px;
+  padding: 1rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.perangkat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0,0,0,.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .perangkat-card { transition: none; }
+  .perangkat-card:hover { transform: none; }
+}
+.perangkat-foto {
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--clr-bg-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.perangkat-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.perangkat-foto .bi-person-circle {
+  font-size: 4rem;
+  color: var(--clr-text-light);
+}
+.perangkat-nama {
+  margin-top: .85rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--clr-ink);
+  overflow-wrap: anywhere;
+}
+.perangkat-jabatan {
+  margin: 0;
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--clr-orange-dark);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 576px) {
+  .perangkat-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 1rem;
+  }
+}

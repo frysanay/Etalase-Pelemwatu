@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\CategoryController;
+use App\Http\Controllers\API\ExportController;
 use App\Http\Controllers\API\GaleriController;
+use App\Http\Controllers\API\MaintenanceController;
+use App\Http\Controllers\API\PerangkatDesaController;
 use App\Http\Controllers\API\PotensiController;
 use App\Http\Controllers\API\PotensiReviewController;
 use App\Http\Controllers\API\ProfilDesaController;
@@ -38,6 +41,7 @@ Route::get('/potensi', [PotensiController::class, 'index']);
 Route::get('/potensi/{id}', [PotensiController::class, 'show']);
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/galeri', [GaleriController::class, 'index']);
+Route::get('/perangkat-desa', [PerangkatDesaController::class, 'index']);
 Route::get('/stats/public', [StatsController::class, 'publicStats']);
 Route::get('/settings/logo', [SettingController::class, 'getLogo']);
 
@@ -78,6 +82,10 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::put('/galeri/{id}', [GaleriController::class, 'update']);
     Route::delete('/galeri/{id}', [GaleriController::class, 'destroy']);
 
+    Route::post('/perangkat-desa', [PerangkatDesaController::class, 'store']);
+    Route::post('/perangkat-desa/{id}', [PerangkatDesaController::class, 'update']);
+    Route::delete('/perangkat-desa/{id}', [PerangkatDesaController::class, 'destroy']);
+
     Route::get('/stats', [StatsController::class, 'index']);
     Route::post('/upload', [UploadController::class, 'upload']);
 
@@ -87,6 +95,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::post('/settings/logo', [SettingController::class, 'uploadLogo']);
     Route::get('/admin/profil-desa', [ProfilDesaController::class, 'show']);
     Route::put('/admin/profil-desa', [ProfilDesaController::class, 'update']);
+    Route::get('/admin/export/potensi', [ExportController::class, 'potensi'])->middleware('throttle:10,1');
+    Route::get('/admin/maintenance', [MaintenanceController::class, 'show']);
+    Route::put('/admin/maintenance', [MaintenanceController::class, 'update']);
 });
 
 /*
