@@ -41,7 +41,7 @@
             <button class="btn-nav-admin is-logged-in dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
               <i class="bi bi-shield-check me-1 text-success"></i> Panel Admin
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="border-radius:10px;font-size:.88rem;min-width:180px;">
+            <ul class="dropdown-menu dropdown-menu-lg-end shadow-sm" style="border-radius:10px;font-size:.88rem;min-width:180px;">
               <li><a class="dropdown-item py-2" href="/admin"><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard</a></li>
               <li><a class="dropdown-item py-2" href="/admin#kelola-potensi"><i class="bi bi-shop me-2 text-warning"></i>Kelola Potensi</a></li>
               <li><a class="dropdown-item py-2" href="/admin#galeri"><i class="bi bi-images me-2 text-info"></i>Galeri Kegiatan</a></li>

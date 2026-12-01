@@ -103,5 +103,23 @@ class AppServiceProvider extends ServiceProvider
                     ], 429);
                 });
         });
+
+        RateLimiter::for('warga-forgot', function (Request $request) {
+            $response = function () {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Terlalu banyak permintaan. Coba lagi nanti.',
+                ], 429);
+            };
+
+            return [
+                Limit::perMinute(5)
+                    ->by('ip:'.$request->ip())
+                    ->response($response),
+                Limit::perHour(3)
+                    ->by('login:'.strtolower((string) $request->input('login', '')))
+                    ->response($response),
+            ];
+        });
     }
 }

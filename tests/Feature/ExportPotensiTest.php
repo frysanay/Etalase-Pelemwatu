@@ -159,4 +159,48 @@ class ExportPotensiTest extends TestCase
         $content = $res->streamedContent();
         $this->assertStringContainsString('Usaha Kuliner', $content);
     }
+
+    public function test_csv_mengekspor_baris_dengan_kolom_nullable_null_tanpa_terpotong(): void
+    {
+        $admin = $this->admin();
+        Sanctum::actingAs($admin);
+
+        $this->makePotensi([
+            'name' => 'Potensi Nullable',
+            'category_id' => null,
+            'whatsapp' => null,
+            'address' => null,
+            'description' => null,
+            'location' => null,
+            'rejection_reason' => null,
+        ]);
+
+        $category = Category::create(['name' => 'Usaha Lengkap']);
+        $this->makePotensi([
+            'name' => 'Potensi Lengkap',
+            'category_id' => $category->id,
+            'whatsapp' => '081234567890',
+            'address' => 'Jl. Melati No. 12',
+            'description' => 'Deskripsi usaha lengkap.',
+            'location' => '-7.123, 112.456',
+            'status' => 'rejected',
+            'reviewed_by' => $admin->id,
+            'rejection_reason' => 'Data perlu diperbaiki.',
+        ]);
+
+        $res = $this->get('/api/admin/export/potensi', ['Accept' => 'text/csv']);
+
+        $res->assertOk();
+        $content = ltrim($res->streamedContent(), "\xEF\xBB\xBF");
+        $lines = explode("\n", rtrim($content, "\r\n"));
+
+        $this->assertCount(3, $lines, 'CSV harus memuat header dan kedua baris potensi.');
+        $this->assertStringContainsString('Potensi Nullable', $content);
+        $this->assertStringContainsString('Potensi Lengkap', $content);
+        $this->assertCount(13, str_getcsv(rtrim($lines[0], "\r"), ';'));
+
+        foreach (array_slice($lines, 1) as $line) {
+            $this->assertCount(13, str_getcsv(rtrim($line, "\r"), ';'));
+        }
+    }
 }

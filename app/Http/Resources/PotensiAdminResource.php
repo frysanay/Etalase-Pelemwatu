@@ -33,6 +33,7 @@ class PotensiAdminResource extends JsonResource
             'rejection_reason' => $this->rejection_reason,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'owner_phone' => $this->whenLoaded('owner', fn () => $this->owner?->phone),
             'category' => $this->whenLoaded('category', fn () => [
                 'id' => $this->category?->id,
                 'name' => $this->category?->name,

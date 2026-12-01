@@ -108,6 +108,10 @@
     <button class="sidebar-nav-item" data-section="perangkat">
       <i class="bi bi-person-badge"></i><span>Perangkat Desa</span>
     </button>
+    <button class="sidebar-nav-item" data-section="warga">
+      <i class="bi bi-people"></i><span>Akun Warga</span>
+      <span class="nav-badge" id="wargaBadge" style="display:none;"></span>
+    </button>
     <button class="sidebar-nav-item" data-section="profil-desa-admin">
       <i class="bi bi-info-circle"></i><span>Profil Desa</span>
     </button>
@@ -248,6 +252,9 @@
     <button type="button" class="admin-tab-pill" data-tab-section="perangkat">
       <i class="bi bi-person-badge"></i> <span>Perangkat Desa</span>
     </button>
+    <button type="button" class="admin-tab-pill" data-tab-section="warga">
+      <i class="bi bi-people"></i> <span>Akun Warga</span>
+    </button>
     <button type="button" class="admin-tab-pill" data-tab-section="pengaturan">
       <i class="bi bi-gear"></i> <span>Pengaturan</span>
     </button>
@@ -306,7 +313,7 @@
             </div>
             <div class="kpi-data">
               <div class="kpi-label">Kategori Usaha</div>
-              <div class="kpi-num" id="kpiCategories">4</div>
+              <div class="kpi-num" id="kpiCategories">–</div>
               <div class="kpi-trend">Kuliner, Jasa, dsb.</div>
             </div>
           </div>
@@ -328,26 +335,8 @@
                   <tr><th>No</th><th>Nama Potensi</th><th>Kategori</th><th>Tanggal</th><th>Status</th><th class="text-end">Aksi</th></tr>
                 </thead>
                 <tbody id="dashboardRecentTbody">
-                  <tr data-name="Omah Dimsum" data-cat="Usaha &amp; Produk" data-date="28 Okt 2024" data-status="Aktif" data-owner="Ibu Siti" data-wa="081234567890" data-address="Dsn. Pelemwatu RT 02 RW 01" data-desc="Menyediakan berbagai varian olahan dimsum lezat, halal, higienis, dan terjangkau untuk seluruh keluarga.">
-                    <td>1</td><td><strong>Omah Dimsum</strong></td>
-                    <td><span class="potensi-badge badge-usaha">Usaha &amp; Produk</span></td>
-                    <td>28 Okt 2024</td>
-                    <td><span class="status-badge status-aktif">Aktif</span></td>
-                    <td class="text-end"><button type="button" class="btn btn-sm btn-action btn-lihat-db" title="Lihat Detail Potensi"><i class="bi bi-eye"></i></button></td>
-                  </tr>
-                  <tr data-name="Moni Laundry 24 Jam" data-cat="Jasa" data-date="25 Okt 2024" data-status="Aktif" data-owner="Bpk. Budi" data-wa="082345678901" data-address="Jl. Raya Pelemwatu No. 15" data-desc="Layanan pencucian pakaian cepat, bersih, wangi, dengan peralatan modern buka 24 jam nonstop.">
-                    <td>2</td><td><strong>Moni Laundry 24 Jam</strong></td>
-                    <td><span class="potensi-badge badge-jasa">Jasa</span></td>
-                    <td>25 Okt 2024</td>
-                    <td><span class="status-badge status-aktif">Aktif</span></td>
-                    <td class="text-end"><button type="button" class="btn btn-sm btn-action btn-lihat-db" title="Lihat Detail Potensi"><i class="bi bi-eye"></i></button></td>
-                  </tr>
-                  <tr data-name="My Kost" data-cat="Hunian" data-date="20 Okt 2024" data-status="Aktif" data-owner="Ibu Rahayu" data-wa="083456789012" data-address="Dsn. Pelemwatu RT 05 RW 02" data-desc="Hunian kost eksklusif, aman, bersih, kamar mandi dalam, kasur empuk, wifi super cepat, parkir motor luas.">
-                    <td>3</td><td><strong>My Kost</strong></td>
-                    <td><span class="potensi-badge badge-hunian">Hunian</span></td>
-                    <td>20 Okt 2024</td>
-                    <td><span class="status-badge status-aktif">Aktif</span></td>
-                    <td class="text-end"><button type="button" class="btn btn-sm btn-action btn-lihat-db" title="Lihat Detail Potensi"><i class="bi bi-eye"></i></button></td>
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-4">Memuat data...</td>
                   </tr>
                 </tbody>
               </table>
@@ -439,7 +428,7 @@
         <span>Terdapat <strong id="pendingCount">0</strong> pendaftaran yang menunggu verifikasi.</span>
       </div>
       <div id="verifikasiList"></div>
-      <div class="text-center py-4" id="verifikasiEmpty" style="display:none;color:var(--text-light);">
+      <div class="text-center py-4" id="verifikasiEmpty" style="display:none;color:var(--adm-text-muted);">
         <i class="bi bi-check2-circle fs-1 d-block mb-2"></i>Tidak ada pendaftaran yang menunggu verifikasi.
       </div>
     </div><!-- /verifikasi -->
@@ -451,7 +440,7 @@
         <p>Warga mengajukan permintaan penghapusan untuk potensi yang sudah disetujui. Tinjau dan putuskan.</p>
       </div>
       <div id="deletionRequestList"></div>
-      <div class="text-center py-5" id="deletionEmpty" style="display:none;color:var(--text-light);">
+      <div class="text-center py-5" id="deletionEmpty" style="display:none;color:var(--adm-text-muted);">
         <i class="bi bi-check2-circle fs-1 d-block mb-2"></i>Tidak ada permintaan penghapusan.
       </div>
     </div><!-- /permintaan-hapus -->
@@ -558,10 +547,16 @@
               <div class="col-md-6">
                 <label class="form-label fw-semibold" style="color:var(--clr-blue);">Status</label>
                 <select class="form-control" id="editPotensiStatus">
+                  <option value="">-- Pilih Status --</option>
                   <option value="approved">Aktif / Disetujui</option>
                   <option value="pending">Menunggu</option>
                   <option value="rejected">Ditolak</option>
                 </select>
+              </div>
+              <div class="col-12 d-none" id="editPotensiRejectReasonWrap">
+                <label class="form-label fw-semibold" style="color:var(--clr-blue);">Alasan Penolakan <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="editPotensiRejectReason" rows="3" maxlength="1000" placeholder="Tuliskan alasan penolakan..."></textarea>
+                <div class="invalid-feedback" id="editPotensiRejectReasonErr"></div>
               </div>
               <div class="col-12">
                 <label class="form-label fw-semibold" style="color:var(--clr-blue);">Alamat <span class="text-danger">*</span></label>
@@ -767,6 +762,42 @@
                 <i class="bi bi-save me-1"></i>Simpan
               </button>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-section" id="section-warga">
+      <div class="admin-page-header">
+        <h2>Akun Warga</h2>
+        <p>Kelola akun warga yang terdaftar, termasuk reset sandi bagi warga yang lupa.</p>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h5><i class="bi bi-people me-2" style="color:var(--clr-orange);"></i>Daftar Akun Warga</h5>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Filter akun warga">
+              <button type="button" class="btn btn-outline-primary active" id="filterWargaAll" aria-pressed="true">Semua</button>
+              <button type="button" class="btn btn-outline-primary" id="filterWargaRequests" aria-pressed="false">Permintaan Reset (<span id="wargaResetCount">0</span>)</button>
+            </div>
+            <input type="search" class="form-control" id="searchWarga" placeholder="Cari nama atau nomor HP..." aria-label="Cari nama atau nomor HP" style="max-width:320px;">
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table admin-table mb-0" id="tabelWarga">
+            <thead>
+              <tr><th>No</th><th>Nama</th><th>Nomor HP</th><th>Email</th><th>Terdaftar</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+              <tr class="text-center"><td colspan="6" class="py-4 text-muted" id="wargaStatus">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center gap-2 p-3">
+          <span id="wargaPageInfo" class="text-muted small"></span>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="wargaPrev" disabled>Sebelumnya</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="wargaNext" disabled>Berikutnya</button>
           </div>
         </div>
       </div>
@@ -1218,7 +1249,15 @@ function showAdminToast(msg, type) {
   var icons  = {success:'bi-check-circle-fill',error:'bi-x-circle-fill',info:'bi-info-circle-fill',warning:'bi-exclamation-triangle-fill'};
   var t = document.createElement('div');
   t.className = 'custom-toast ' + type;
-  t.innerHTML = '<i class="bi '+(icons[type]||icons.info)+'" style="color:'+(colors[type]||colors.info)+';font-size:1.2rem;flex-shrink:0"></i><span>'+msg+'</span>';
+  var icon = document.createElement('i');
+  icon.className = 'bi ' + (icons[type] || icons.info);
+  icon.style.color = colors[type] || colors.info;
+  icon.style.fontSize = '1.2rem';
+  icon.style.flexShrink = '0';
+  var message = document.createElement('span');
+  message.textContent = msg == null ? '' : String(msg);
+  t.appendChild(icon);
+  t.appendChild(message);
   c.appendChild(t);
   setTimeout(function(){t.style.opacity='0';t.style.transform='translateX(40px)';t.style.transition='all .35s ease';setTimeout(function(){t.remove();},380);},3500);
 }
@@ -1337,7 +1376,7 @@ document.getElementById('sidebarOverlay').addEventListener('click', function(){
 
 /* ── Hash-based section routing ── */
 (function () {
-  var VALID_SECTIONS = ['dashboard','kelola-potensi','verifikasi','permintaan-hapus','galeri','perangkat','profil-desa-admin','pengaturan'];
+  var VALID_SECTIONS = ['dashboard','kelola-potensi','verifikasi','permintaan-hapus','galeri','perangkat','warga','profil-desa-admin','pengaturan'];
   function routeFromHash() {
     var hash = window.location.hash.replace('#', '');
     if (hash && VALID_SECTIONS.indexOf(hash) !== -1) {
@@ -1798,28 +1837,31 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
     bootstrap.Modal.getOrCreateInstance(modalEl).show();
   };
 
-  document.addEventListener('click', function(e) {
-    var btn = e.target.closest('.btn-lihat-db');
-    if (!btn) return;
-    var tr = btn.closest('tr');
-    if (tr && tr.dataset && tr.dataset.name) {
-      var staticItem = {
-        name: tr.dataset.name,
-        owner_name: tr.dataset.owner || '-',
-        category: { name: tr.dataset.cat || '-' },
-        whatsapp: tr.dataset.wa || '-',
-        email: tr.dataset.email || '-',
-        address: tr.dataset.address || '-',
-        description: tr.dataset.desc || '-',
-        jam_operasional: tr.dataset.jam || '—',
-        jenis: tr.dataset.jenis || tr.dataset.cat || '-',
-        status: tr.dataset.status || 'Aktif',
-        created_at: tr.dataset.date || ''
-      };
-      window.openDetailPotensiAdmin(staticItem);
-    }
-  });
 })();
+
+window.buildWaNotifyLink = function (potensi, status, alasan) {
+  var rawPhone = potensi && potensi.owner_phone;
+  if (rawPhone == null || String(rawPhone).trim() === '') {
+    rawPhone = potensi && potensi.whatsapp;
+  }
+  var phone = rawPhone == null ? '' : String(rawPhone).replace(/\D/g, '');
+  if (!phone) return null;
+  if (phone.charAt(0) === '0') phone = '62' + phone.slice(1);
+  else if (phone.indexOf('62') !== 0) phone = '62' + phone;
+
+  var nama = (potensi && potensi.owner_name) || 'Bapak/Ibu';
+  var namaPotensi = (potensi && potensi.name) || '';
+  var pesan;
+  if (status === 'approved') {
+    pesan = 'Halo ' + nama + ', kabar baik! Potensi "' + namaPotensi + '" Anda telah diverifikasi dan kini tampil di katalog EtalasePelemwatu Desa Pelemwatu. Terima kasih telah mendaftarkan potensi Anda.';
+  } else if (status === 'rejected') {
+    pesan = 'Halo ' + nama + ', pendaftaran potensi "' + namaPotensi + '" Anda di EtalasePelemwatu belum dapat disetujui. Alasan: ' + (alasan || '') + '. Silakan perbaiki data potensi Anda melalui halaman Profil Warga (menu Potensi Saya); setelah disimpan, data akan diajukan kembali untuk diverifikasi.';
+  } else {
+    return null;
+  }
+
+  return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(pesan);
+};
 
 /* -- Verifikasi: lihat blok 'Verifikasi live' di bawah -- */
 /* -- Verifikasi live: daftar pending dari API, aksi lewat /potensi/{id}/review -- */
@@ -1858,11 +1900,178 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
     var d = new Date(iso);
     return isNaN(d) ? '-' : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
   }
+  function renderDashboardRecent(items, emptyMessage) {
+    var recentTbody = document.getElementById('dashboardRecentTbody');
+    if (!recentTbody) return;
+    recentTbody.textContent = '';
+
+    if (!items.length) {
+      var emptyRow = document.createElement('tr');
+      var emptyCell = document.createElement('td');
+      emptyCell.colSpan = 6;
+      emptyCell.className = 'text-center text-muted py-4';
+      emptyCell.textContent = emptyMessage;
+      emptyRow.appendChild(emptyCell);
+      recentTbody.appendChild(emptyRow);
+      return;
+    }
+
+    items.slice(0, 5).forEach(function (item, index) {
+      var categoryName = (item.category && item.category.name) ? item.category.name : (item.category || '-');
+      var categoryText = String(categoryName);
+      var categoryLower = categoryText.toLowerCase();
+      var categoryClass = 'usaha';
+      if (categoryLower.indexOf('jasa') !== -1) categoryClass = 'jasa';
+      else if (categoryLower.indexOf('hunian') !== -1) categoryClass = 'hunian';
+      else if (categoryLower.indexOf('barang') !== -1) categoryClass = 'barang';
+
+      var status = String(item.status || 'pending').toLowerCase();
+      var statusClass = 'status-pending';
+      var statusLabel = 'Menunggu';
+      if (status === 'approved' || status === 'aktif') {
+        statusClass = 'status-aktif';
+        statusLabel = 'Aktif';
+      } else if (status === 'rejected' || status === 'ditolak') {
+        statusClass = 'status-rejected';
+        statusLabel = 'Ditolak';
+      }
+
+      var row = document.createElement('tr');
+      var numberCell = document.createElement('td');
+      numberCell.textContent = String(index + 1);
+      row.appendChild(numberCell);
+
+      var nameCell = document.createElement('td');
+      var name = document.createElement('strong');
+      name.textContent = item.name || '-';
+      nameCell.appendChild(name);
+      row.appendChild(nameCell);
+
+      var categoryCell = document.createElement('td');
+      var categoryBadge = document.createElement('span');
+      categoryBadge.className = 'potensi-badge badge-' + categoryClass;
+      categoryBadge.textContent = categoryText;
+      categoryCell.appendChild(categoryBadge);
+      row.appendChild(categoryCell);
+
+      var dateCell = document.createElement('td');
+      dateCell.textContent = item.created_at ? fmtDate(item.created_at) : '-';
+      row.appendChild(dateCell);
+
+      var statusCell = document.createElement('td');
+      var statusBadge = document.createElement('span');
+      statusBadge.className = 'status-badge ' + statusClass;
+      statusBadge.textContent = statusLabel;
+      statusCell.appendChild(statusBadge);
+      row.appendChild(statusCell);
+
+      var actionCell = document.createElement('td');
+      actionCell.className = 'text-end';
+      var viewButton = document.createElement('button');
+      viewButton.type = 'button';
+      viewButton.className = 'btn btn-sm btn-action btn-lihat-db';
+      viewButton.title = 'Lihat Detail Potensi';
+      var eyeIcon = document.createElement('i');
+      eyeIcon.className = 'bi bi-eye';
+      viewButton.appendChild(eyeIcon);
+      viewButton.addEventListener('click', function () {
+        if (window.openDetailPotensiAdmin) window.openDetailPotensiAdmin(item);
+      });
+      actionCell.appendChild(viewButton);
+      row.appendChild(actionCell);
+      recentTbody.appendChild(row);
+    });
+  }
   function field(label, value, cols) {
     var c = el('div', cols || 'col-md-4');
     c.appendChild(el('div', 'preview-label', label));
     c.appendChild(el('div', 'preview-value', value || '-'));
     return c;
+  }
+
+  function showOwnerNotifyDialog(potensi, status, alasan) {
+    if (document.getElementById('adm-owner-wa-overlay')) return;
+    if (!document.getElementById('adm-owner-wa-style')) {
+      var style = document.createElement('style');
+      style.id = 'adm-owner-wa-style';
+      style.textContent = [
+        '#adm-owner-wa-overlay{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1rem;}',
+        '#adm-owner-wa-box{box-sizing:border-box;width:100%;max-width:440px;padding:1.5rem;background:var(--adm-card-bg,#fff);border:1px solid var(--adm-card-border,#e2e8f0);border-radius:1rem;box-shadow:var(--adm-card-shadow-hover,0 10px 30px rgba(15,23,42,.12));text-align:center;}',
+        '#adm-owner-wa-icon{font-size:2rem;color:#198754;margin-bottom:.6rem;}',
+        '#adm-owner-wa-box h2{margin:0 0 .65rem;font-size:1.1rem;font-weight:700;color:var(--adm-text-title,#094a74);}',
+        '#adm-owner-wa-box p{margin:0 0 1.25rem;font-size:.9rem;line-height:1.5;color:var(--adm-text-body,#1e293b);}',
+        '#adm-owner-wa-note{display:block;margin-top:.7rem;color:var(--adm-text-muted,#64748b);font-size:.82rem;}',
+        '#adm-owner-wa-actions{display:flex;justify-content:center;gap:.65rem;flex-wrap:wrap;}',
+        '#adm-owner-wa-actions .btn{min-width:125px;}',
+        '#adm-owner-wa-actions .btn:focus-visible{outline:3px solid rgba(37,211,102,.35);outline-offset:2px;}',
+        '@media(max-width:420px){#adm-owner-wa-box{padding:1.25rem;}#adm-owner-wa-actions{flex-direction:column;}#adm-owner-wa-actions .btn{width:100%;}}'
+      ].join('');
+      document.head.appendChild(style);
+    }
+
+    var overlay = document.createElement('div');
+    overlay.id = 'adm-owner-wa-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'adm-owner-wa-title');
+    overlay.setAttribute('aria-describedby', 'adm-owner-wa-description');
+
+    var box = document.createElement('div');
+    box.id = 'adm-owner-wa-box';
+    var icon = el('div', 'bi bi-whatsapp');
+    icon.id = 'adm-owner-wa-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    var title = el('h2', '', 'Beritahu Pemilik Potensi?');
+    title.id = 'adm-owner-wa-title';
+    var description = el('p', '', 'Potensi "' + (potensi.name || '') + '" telah ' + (status === 'approved' ? 'disetujui.' : 'ditolak.'));
+    description.id = 'adm-owner-wa-description';
+    var actions = el('div');
+    actions.id = 'adm-owner-wa-actions';
+    var link = window.buildWaNotifyLink(potensi, status, alasan);
+    if (link) {
+      var waButton = el('a', 'btn btn-success', 'Kirim via WhatsApp');
+      waButton.href = link;
+      waButton.target = '_blank';
+      waButton.rel = 'noopener noreferrer';
+      actions.appendChild(waButton);
+    } else {
+      var disabledButton = el('button', 'btn btn-success', 'Kirim via WhatsApp');
+      disabledButton.type = 'button';
+      disabledButton.disabled = true;
+      actions.appendChild(disabledButton);
+    }
+    var skipButton = el('button', 'btn btn-outline-secondary', 'Lewati');
+    skipButton.type = 'button';
+    actions.appendChild(skipButton);
+    box.appendChild(icon);
+    box.appendChild(title);
+    box.appendChild(description);
+    box.appendChild(actions);
+    if (!link) {
+      var note = el('small', '', 'Nomor WhatsApp tidak tersedia.');
+      note.id = 'adm-owner-wa-note';
+      box.appendChild(note);
+    }
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+
+    function closeDialog() {
+      document.removeEventListener('keydown', onKeydown);
+      overlay.removeEventListener('click', onBackdropClick);
+      skipButton.removeEventListener('click', closeDialog);
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    }
+    function onKeydown(event) {
+      if (event.key === 'Escape') closeDialog();
+    }
+    function onBackdropClick(event) {
+      if (event.target === overlay) closeDialog();
+    }
+
+    document.addEventListener('keydown', onKeydown);
+    overlay.addEventListener('click', onBackdropClick);
+    skipButton.addEventListener('click', closeDialog);
+    skipButton.focus();
   }
 
   function card(p) {
@@ -2029,6 +2238,7 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
             showAdminToast(doneMsg, toastType);
             load();
             if (typeof window.reloadPotensiTable === 'function') window.reloadPotensiTable();
+            showOwnerNotifyDialog(p, status, reason);
           } else {
             ok.disabled = no.disabled = false;
             var msg = x.r.status === 401 ? 'Sesi berakhir, silakan login ulang.'
@@ -2054,7 +2264,11 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
     var page = 1, lastPage = 1, collected = [];
     function fetchPage() {
       fetch(API + '/potensi?per_page=50&page=' + page, { headers: headers(false) })
-        .then(function (r) { if (r.status === 401) throw new Error('401'); return r.json(); })
+        .then(function (r) {
+          if (r.status === 401) throw new Error('401');
+          if (!r.ok) throw new Error('Gagal memuat potensi.');
+          return r.json();
+        })
         .then(function (res) {
           var rows = (res && Array.isArray(res.data)) ? res.data : [];
           collected = collected.concat(rows);
@@ -2077,57 +2291,33 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
           pending.forEach(function (p) { list.appendChild(card(p)); });
           if (emptyBox) emptyBox.style.display = pending.length ? 'none' : '';
 
-          // Update Dashboard "Pendaftaran Terbaru" table dynamically if data exists
-          var recentTbody = document.getElementById('dashboardRecentTbody');
-          if (recentTbody && all.length > 0) {
-            recentTbody.innerHTML = '';
-            var recentItems = all.slice(0, 5);
-            recentItems.forEach(function (item, idx) {
-              var kat = (item.category && item.category.name) ? item.category.name : (item.category || '-');
-              var katBadge = '<span class="potensi-badge badge-usaha">' + el('span', '', kat).textContent + '</span>';
-              var lowerKat = String(kat).toLowerCase();
-              if (lowerKat.indexOf('jasa') !== -1) katBadge = '<span class="potensi-badge badge-jasa">' + el('span', '', kat).textContent + '</span>';
-              else if (lowerKat.indexOf('hunian') !== -1) katBadge = '<span class="potensi-badge badge-hunian">' + el('span', '', kat).textContent + '</span>';
-              else if (lowerKat.indexOf('barang') !== -1) katBadge = '<span class="potensi-badge badge-barang">' + el('span', '', kat).textContent + '</span>';
-
-              var st = (item.status || 'pending').toLowerCase();
-              var stClass = 'status-pending', stLabel = 'Menunggu';
-              if (st === 'approved' || st === 'aktif') { stClass = 'status-aktif'; stLabel = 'Aktif'; }
-              else if (st === 'rejected' || st === 'ditolak') { stClass = 'status-rejected'; stLabel = 'Ditolak'; }
-
-              var tr = document.createElement('tr');
-              var itemDate = item.created_at ? fmtDate(item.created_at) : '-';
-              tr.innerHTML =
-                '<td>' + (idx + 1) + '</td>'
-                + '<td><strong>' + (el('span', '', item.name || '-').textContent) + '</strong></td>'
-                + '<td>' + katBadge + '</td>'
-                + '<td>' + itemDate + '</td>'
-                + '<td><span class="status-badge ' + stClass + '">' + stLabel + '</span></td>'
-                + '<td class="text-end">'
-                  + '<button type="button" class="btn btn-sm btn-action btn-lihat-db" title="Lihat Detail Potensi"><i class="bi bi-eye"></i></button>'
-                + '</td>';
-
-              var btn = tr.querySelector('.btn-lihat-db');
-              if (btn) {
-                btn.addEventListener('click', function () {
-                  if (window.openDetailPotensiAdmin) window.openDetailPotensiAdmin(item);
-                });
-              }
-              recentTbody.appendChild(tr);
-            });
-          }
+          renderDashboardRecent(all, 'Belum ada pendaftaran potensi.');
         })
         .catch(function () {
           list.textContent = '';
           var e = el('div', 'admin-alert warning', 'Gagal memuat daftar verifikasi. Muat ulang halaman atau login ulang.');
           list.appendChild(e);
+          renderDashboardRecent([], 'Gagal memuat data. Muat ulang halaman atau login ulang.');
         });
     }
     fetchPage();
   }
 
+  function loadDashboardCategoryCount() {
+    fetch(API + '/categories', { headers: headers(false) })
+      .then(function (r) {
+        if (!r.ok) throw new Error('Gagal memuat kategori.');
+        return r.json();
+      })
+      .then(function (res) {
+        if (res && Array.isArray(res.data)) setText('kpiCategories', res.data.length);
+      })
+      .catch(function () {});
+  }
+
   window.refreshVerifikasi = load;
   load();
+  loadDashboardCategoryCount();
   var nav = document.querySelector('[data-section="verifikasi"]');
   if (nav) nav.addEventListener('click', load);
 })();
@@ -2193,7 +2383,7 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
           if (p.images && p.images.length) {
             imgHtml = '<div class="d-flex gap-2 flex-wrap mt-2">';
             p.images.forEach(function(img) {
-              var safeImg = window.sanitizeSrc ? window.sanitizeSrc(img.path||'') : (img.path||'');
+              var safeImg = window.sanitizeSrc ? window.sanitizeSrc(img.path||'') : escapeHtml(img.path||'');
               imgHtml += '<img src="' + safeImg + '" style="width:60px;height:60px;object-fit:cover;border-radius:6px;border:1px solid #e5e9f0;" onerror="this.style.display=\'none\'">';
             });
             imgHtml += '</div>';
@@ -2346,6 +2536,29 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
           +'<button type="button" class="btn btn-sm btn-action btn-hapus" title="Hapus Potensi"><i class="bi bi-trash"></i></button>'
         +'</div>'
       +'</td>';
+    if (st === 'approved' || st === 'rejected') {
+      var actions = tr.querySelector('.d-inline-flex');
+      var waUrl = window.buildWaNotifyLink(item, st, item.rejection_reason);
+      var waAction;
+      if (waUrl) {
+        waAction = document.createElement('a');
+        waAction.href = waUrl;
+        waAction.target = '_blank';
+        waAction.rel = 'noopener noreferrer';
+      } else {
+        waAction = document.createElement('button');
+        waAction.type = 'button';
+        waAction.disabled = true;
+        waAction.setAttribute('aria-label', 'Nomor WhatsApp tidak tersedia.');
+      }
+      waAction.className = 'btn btn-sm btn-action btn-outline-success btn-wa-notify-row';
+      waAction.title = 'Beritahu pemilik';
+      if (waUrl) waAction.setAttribute('aria-label', 'Beritahu pemilik via WhatsApp');
+      var waIcon = document.createElement('i');
+      waIcon.className = 'bi bi-whatsapp';
+      waAction.appendChild(waIcon);
+      actions.appendChild(waAction);
+    }
     return tr;
   }
 
@@ -2499,6 +2712,35 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
   });
 
   var _categories=[];
+  var _editPotensiSnapshot={};
+
+  function normalizeEditWhatsapp(value) {
+    var wa=String(value||'').replace(/[\s\-()]/g,'');
+    return wa.replace(/^\+?62(?=8)/,'0');
+  }
+
+  function editValue(key,value) {
+    if(key==='name'||key==='owner_name'||key==='address'||key==='description')return String(value||'').trim();
+    if(key==='category_id')return value?Number(value):null;
+    if(key==='whatsapp')return normalizeEditWhatsapp(value);
+    if(key==='email')return String(value||'').trim().toLowerCase()||null;
+    if(key==='location'||key==='jenis'||key==='jam_operasional')return String(value||'').trim()||null;
+    return value;
+  }
+
+  function updateRejectReasonVisibility() {
+    var status=document.getElementById('editPotensiStatus').value;
+    var wrap=document.getElementById('editPotensiRejectReasonWrap');
+    var reason=document.getElementById('editPotensiRejectReason');
+    if(status==='rejected'&&_editPotensiSnapshot.status!=='rejected'){
+      wrap.classList.remove('d-none');
+    }else{
+      wrap.classList.add('d-none');
+      reason.value='';
+      clrInv('editPotensiRejectReason');
+    }
+  }
+
   function loadCategories(cb) {
     if (_categories.length){cb();return;}
     fetch(API_BASE+'/categories',{headers:hdrs(false)})
@@ -2526,12 +2768,29 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
       document.getElementById('editPotensiJam').value     = item.jam_operasional||'';
       var catId=(item.category_id)||(item.category?item.category.id:'');
       sel.value=catId||'';
-      document.getElementById('editPotensiStatus').value  = item.status||'approved';
+      var statusSelect=document.getElementById('editPotensiStatus');
+      var allowedStatuses=['approved','pending','rejected'];
+      statusSelect.value=allowedStatuses.indexOf(item.status)>=0?item.status:'';
+      _editPotensiSnapshot={
+        name:editValue('name',item.name),
+        owner_name:editValue('owner_name',item.owner_name),
+        category_id:editValue('category_id',catId),
+        whatsapp:editValue('whatsapp',item.whatsapp),
+        email:editValue('email',item.email),
+        address:editValue('address',item.address),
+        description:editValue('description',item.description),
+        location:editValue('location',item.location),
+        jenis:editValue('jenis',item.jenis),
+        jam_operasional:editValue('jam_operasional',item.jam_operasional),
+        status:item.status
+      };
+      document.getElementById('editPotensiRejectReason').value='';
       ['editPotensiName','editPotensiOwner','editPotensiWa','editPotensiEmail',
-       'editPotensiAddress','editPotensiDesc'].forEach(function(fid){
+       'editPotensiAddress','editPotensiDesc','editPotensiRejectReason'].forEach(function(fid){
         document.getElementById(fid).classList.remove('is-invalid');
         var e=document.getElementById(fid+'Err');if(e)e.textContent='';
       });
+      updateRejectReasonVisibility();
       bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditPotensi')).show();
     });
   }
@@ -2546,61 +2805,129 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
     el.classList.remove('is-invalid');if(err)err.textContent='';
   }
   ['editPotensiName','editPotensiOwner','editPotensiWa','editPotensiEmail',
-   'editPotensiAddress','editPotensiDesc'].forEach(function(fid){
+   'editPotensiAddress','editPotensiDesc','editPotensiRejectReason'].forEach(function(fid){
     var el=document.getElementById(fid);if(el)el.addEventListener('input',function(){clrInv(fid);});
   });
 
-  function validateEdit() {
+  document.getElementById('editPotensiStatus').addEventListener('change',updateRejectReasonVisibility);
+
+  function validateEdit(body) {
     var ok=true,first=null;
-    var nm=document.getElementById('editPotensiName').value.trim();
-    if(!nm||nm.length<3||nm.length>100){first=first||setInv('editPotensiName','Nama potensi minimal 3 karakter (maks 100).');ok=false;}else clrInv('editPotensiName');
-    var ow=document.getElementById('editPotensiOwner').value.trim();
-    var owRe=/^[A-Za-z\u00C0-\u024F\s.'\u2019\-]+$/;
-    if(!ow||ow.length<3||ow.length>100||!owRe.test(ow)){first=first||setInv('editPotensiOwner','Nama pemilik minimal 3 huruf dan hanya boleh berisi huruf.');ok=false;}else clrInv('editPotensiOwner');
-    var wa=document.getElementById('editPotensiWa').value.replace(/[\s\-()]/g,'');
-    if(/^\+?62/.test(wa))wa='0'+wa.replace(/^\+?62/,'');
-    if(!/^08[1-9][0-9]{7,10}$/.test(wa)){first=first||setInv('editPotensiWa','Nomor telepon tidak valid. Contoh: 08123456789.');ok=false;}
-    else{clrInv('editPotensiWa');document.getElementById('editPotensiWa').value=wa;}
-    var em=document.getElementById('editPotensiEmail').value.trim().toLowerCase();
-    if(em){var eRe=/^[a-z0-9._%+\-]+@[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,}$/;
-      if(em.length>100||!eRe.test(em)){first=first||setInv('editPotensiEmail','Format email tidak valid. Contoh: nama@gmail.com.');ok=false;}else clrInv('editPotensiEmail');
-    }else clrInv('editPotensiEmail');
-    var ad=document.getElementById('editPotensiAddress').value.trim();
-    if(!ad||ad.length<10||ad.length>255){first=first||setInv('editPotensiAddress','Alamat minimal 10 karakter (maks 255).');ok=false;}else clrInv('editPotensiAddress');
-    var ds=document.getElementById('editPotensiDesc').value.trim();
-    if(!ds||ds.length<20||ds.length>1000){first=first||setInv('editPotensiDesc','Deskripsi minimal 20 karakter (maks 1000).');ok=false;}else clrInv('editPotensiDesc');
+    ['editPotensiName','editPotensiOwner','editPotensiWa','editPotensiEmail',
+     'editPotensiAddress','editPotensiDesc','editPotensiRejectReason'].forEach(clrInv);
+    if(Object.prototype.hasOwnProperty.call(body,'name')){
+      var nm=body.name;
+      if(!nm||nm.length<3||nm.length>100){first=first||setInv('editPotensiName','Nama potensi minimal 3 karakter (maks 100).');ok=false;}
+    }
+    if(Object.prototype.hasOwnProperty.call(body,'owner_name')){
+      var ow=body.owner_name;
+      var owRe=/^[\p{L}\s.'\u2019\-]+$/u;
+      if(!ow||ow.length<3||ow.length>100||!owRe.test(ow)){first=first||setInv('editPotensiOwner','Nama pemilik minimal 3 huruf dan hanya boleh berisi huruf.');ok=false;}
+    }
+    if(Object.prototype.hasOwnProperty.call(body,'whatsapp')){
+      var wa=body.whatsapp;
+      if(!/^08[1-9][0-9]{7,10}$/.test(wa)){first=first||setInv('editPotensiWa','Nomor telepon tidak valid. Contoh: 08123456789.');ok=false;}
+      else document.getElementById('editPotensiWa').value=wa;
+    }
+    if(Object.prototype.hasOwnProperty.call(body,'email')&&body.email){
+      var em=body.email,eRe=/^[a-z0-9._%+\-]+@[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,}$/;
+      if(em.length>100||!eRe.test(em)){first=first||setInv('editPotensiEmail','Format email tidak valid. Contoh: nama@gmail.com.');ok=false;}
+    }
+    if(Object.prototype.hasOwnProperty.call(body,'address')){
+      var ad=body.address;
+      if(!ad||ad.length<10||ad.length>255){first=first||setInv('editPotensiAddress','Alamat minimal 10 karakter (maks 255).');ok=false;}
+    }
+    if(Object.prototype.hasOwnProperty.call(body,'description')){
+      var ds=body.description;
+      if(!ds||ds.length<20||ds.length>1000){first=first||setInv('editPotensiDesc','Deskripsi minimal 20 karakter (maks 1000).');ok=false;}
+      else if(/(\p{L})\1{7,}/u.test(ds)){first=first||setInv('editPotensiDesc','Deskripsi tidak boleh berisi huruf yang sama berulang-ulang.');ok=false;}
+    }
+    if(Object.prototype.hasOwnProperty.call(body,'rejection_reason')){
+      var reason=body.rejection_reason;
+      if(!reason||reason.length>1000){first=first||setInv('editPotensiRejectReason','Alasan penolakan wajib diisi.');ok=false;}
+    }
     if(first)first.focus();
     return ok;
+  }
+
+  function adminEditError(res) {
+    if(res.status===401)return 'Sesi login habis. Silakan login ulang.';
+    if(res.status===403)return 'Anda tidak punya akses untuk mengubah data ini.';
+    if(res.status===404)return 'Potensi tidak ditemukan. Muat ulang daftar.';
+    if(res.status===429)return 'Terlalu sering. Coba lagi sebentar.';
+    return 'Gagal menyimpan perubahan. Periksa koneksi lalu coba lagi.';
+  }
+
+  function showEditValidationErrors(json) {
+    var fieldIds={
+      name:'editPotensiName',
+      owner_name:'editPotensiOwner',
+      whatsapp:'editPotensiWa',
+      email:'editPotensiEmail',
+      address:'editPotensiAddress',
+      description:'editPotensiDesc',
+      rejection_reason:'editPotensiRejectReason'
+    };
+    var first=null,otherMessage=null,errors=json&&json.errors?json.errors:{};
+    Object.keys(errors).forEach(function(key){
+      var value=errors[key],message=Array.isArray(value)?value[0]:String(value);
+      if(fieldIds[key]){
+        var field=setInv(fieldIds[key],message);
+        first=first||field;
+      }else if(!otherMessage)otherMessage=message;
+    });
+    if(first)first.focus();
+    if(otherMessage)showAdminToast(otherMessage,'error');
+    else if(!first)showAdminToast((json&&json.message)||'Gagal menyimpan perubahan.','error');
   }
 
   var btnSimpan=document.getElementById('btnSimpanPotensi');
   if(btnSimpan){
     btnSimpan.addEventListener('click',function(){
-      if(!validateEdit())return;
       var id=document.getElementById('editPotensiId').value;
       var catVal=document.getElementById('editPotensiCategory').value;
-      var body={
-        name:            document.getElementById('editPotensiName').value.trim(),
-        owner_name:      document.getElementById('editPotensiOwner').value.trim(),
-        category_id:     catVal?parseInt(catVal,10):null,
-        whatsapp:        document.getElementById('editPotensiWa').value.trim(),
-        email:           document.getElementById('editPotensiEmail').value.trim().toLowerCase()||null,
-        address:         document.getElementById('editPotensiAddress').value.trim(),
-        description:     document.getElementById('editPotensiDesc').value.trim(),
-        location:        document.getElementById('editPotensiLocation').value.trim()||null,
-        jenis:           document.getElementById('editPotensiJenis').value.trim()||null,
-        jam_operasional: document.getElementById('editPotensiJam').value.trim()||null,
-        status:          document.getElementById('editPotensiStatus').value
+      var values={
+        name:editValue('name',document.getElementById('editPotensiName').value),
+        owner_name:editValue('owner_name',document.getElementById('editPotensiOwner').value),
+        category_id:editValue('category_id',catVal),
+        whatsapp:editValue('whatsapp',document.getElementById('editPotensiWa').value),
+        email:editValue('email',document.getElementById('editPotensiEmail').value),
+        address:editValue('address',document.getElementById('editPotensiAddress').value),
+        description:editValue('description',document.getElementById('editPotensiDesc').value),
+        location:editValue('location',document.getElementById('editPotensiLocation').value),
+        jenis:editValue('jenis',document.getElementById('editPotensiJenis').value),
+        jam_operasional:editValue('jam_operasional',document.getElementById('editPotensiJam').value),
+        status:document.getElementById('editPotensiStatus').value
       };
+      var body={};
+      Object.keys(values).forEach(function(key){
+        if(key==='status'){
+          if(values.status&&values.status!==_editPotensiSnapshot.status)body.status=values.status;
+        }else if(values[key]!==_editPotensiSnapshot[key])body[key]=values[key];
+      });
+      var rejectWrap=document.getElementById('editPotensiRejectReasonWrap');
+      if(!rejectWrap.classList.contains('d-none')&&body.status==='rejected'){
+        body.rejection_reason=document.getElementById('editPotensiRejectReason').value.trim();
+      }
+      if(!Object.keys(body).length){
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditPotensi')).hide();
+        showAdminToast('Tidak ada perubahan.','info');
+        return;
+      }
+      if(!validateEdit(body))return;
       btnSimpan.disabled=true;
       fetch(API_BASE+'/potensi/'+id,{method:'PUT',headers:hdrs(true),body:JSON.stringify(body)})
-        .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
+        .then(function(r){return r.json().catch(function(){return{};}).then(function(j){return{ok:r.ok,status:r.status,j:j};});})
         .then(function(res){
           if(res.ok){
             bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditPotensi')).hide();
             loadPotensi(true);
             showAdminToast('Data potensi berhasil diperbarui.','success');
-          }else{btnSimpan.disabled=false;showAdminToast('Gagal menyimpan perubahan.','error');}
+          }else{
+            btnSimpan.disabled=false;
+            if(res.status===422)showEditValidationErrors(res.j);
+            else showAdminToast(adminEditError(res),'error');
+          }
         })
         .catch(function(){btnSimpan.disabled=false;showAdminToast('Gagal menyimpan perubahan.','error');});
     });
@@ -3776,6 +4103,415 @@ document.querySelectorAll('.btn-go-verifikasi').forEach(function(b){
 
   loadProfilDesa();
 })();
+
+/* ── Akun Warga ── */
+(function () {
+  'use strict';
+  var API_BASE = (window.location.protocol === 'file:' || window.location.port === '5500')
+    ? 'http://localhost:8000/api'
+    : (window.location.port === '3000' ? 'http://localhost:3000/api' : '/api');
+
+  var tbody = document.querySelector('#tabelWarga tbody');
+  if (!tbody) return;
+
+  var searchInput = document.getElementById('searchWarga');
+  var pageInfo = document.getElementById('wargaPageInfo');
+  var prevButton = document.getElementById('wargaPrev');
+  var nextButton = document.getElementById('wargaNext');
+  var badge = document.getElementById('wargaBadge');
+  var requestCount = document.getElementById('wargaResetCount');
+  var filterAllButton = document.getElementById('filterWargaAll');
+  var filterRequestsButton = document.getElementById('filterWargaRequests');
+  var currentPage = 1;
+  var lastPage = 1;
+  var total = 0;
+  var statusFilter = '';
+  var searchTimer = null;
+
+  function escapeHtml(s) {
+    if (s == null) return '';
+    return String(s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function getToken() {
+    try {
+      var s = localStorage.getItem('ep_admin_session') || sessionStorage.getItem('ep_admin_session');
+      if (s) return JSON.parse(s).token || null;
+    } catch(e){}
+    return null;
+  }
+  function hdrs(json) {
+    var h = { 'Accept': 'application/json' };
+    if (json) h['Content-Type'] = 'application/json';
+    var t = getToken(); if (t) h['Authorization'] = 'Bearer ' + t;
+    return h;
+  }
+  function showRequestError(response, body) {
+    if (response.status === 401) {
+      showAdminToast('Sesi admin habis. Silakan login kembali.', 'error');
+    } else if (response.status === 403) {
+      showAdminToast('Anda tidak memiliki izin untuk mengelola akun warga.', 'error');
+    } else if (response.status === 404) {
+      showAdminToast('Akun warga tidak ditemukan.', 'error');
+    } else if (response.status === 429) {
+      showAdminToast('Terlalu sering melakukan permintaan. Silakan coba lagi nanti.', 'warning');
+    } else {
+      showAdminToast(escapeHtml((body && body.message) || 'Permintaan gagal diproses.'), 'error');
+    }
+  }
+  function updateRequestCount(count) {
+    count = Number(count) || 0;
+    requestCount.textContent = String(count);
+    if (badge) {
+      badge.textContent = String(count);
+      badge.style.display = count ? '' : 'none';
+    }
+  }
+  function setStatusFilter(status) {
+    statusFilter = status;
+    filterAllButton.classList.toggle('active', statusFilter === '');
+    filterAllButton.setAttribute('aria-pressed', statusFilter === '' ? 'true' : 'false');
+    filterRequestsButton.classList.toggle('active', statusFilter === 'permintaan');
+    filterRequestsButton.setAttribute('aria-pressed', statusFilter === 'permintaan' ? 'true' : 'false');
+    loadWarga(1);
+  }
+  function relativeRequestTime(value) {
+    if (!value) return '';
+    var timestamp = String(value);
+    if (!/(?:[zZ]|[+-]\d{2}:\d{2})$/.test(timestamp)) {
+      timestamp = timestamp.replace(' ', 'T') + 'Z';
+    }
+    var requestedAt = new Date(timestamp);
+    if (isNaN(requestedAt.getTime())) return '';
+    var minutes = Math.max(0, Math.floor((Date.now() - requestedAt.getTime()) / 60000));
+    if (minutes < 1) return 'Baru saja';
+    if (minutes < 60) return minutes + ' menit lalu';
+    var hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + ' jam lalu';
+    return Math.floor(hours / 24) + ' hari lalu';
+  }
+  function showEmpty(message) {
+    tbody.innerHTML = '<tr class="text-center"><td colspan="6" class="py-4 text-muted">' + escapeHtml(message) + '</td></tr>';
+  }
+  function renderRows(users) {
+    if (!users.length) {
+      showEmpty(statusFilter === 'permintaan' ? 'Tidak ada permintaan reset.' : (searchInput.value.trim() ? 'Tidak ada hasil.' : 'Belum ada akun warga.'));
+      return;
+    }
+    tbody.innerHTML = users.map(function(user, index) {
+      var safeName = escapeHtml(user.name);
+      var safePhone = escapeHtml(user.phone || '');
+      var requestTime = user.password_reset_requested_iso || user.password_reset_requested_at || '';
+      var requested = user.reset_requested ? '<span class="warga-request-badge">Meminta reset sandi</span> <span class="warga-request-time" data-iso="' + escapeHtml(requestTime) + '">' + escapeHtml(relativeRequestTime(requestTime)) + '</span>' : '';
+      var temporaryPassword = user.must_change_password === true ? '<span class="warga-temp-badge">Sandi sementara, belum diganti</span>' : '';
+      var markers = requested || temporaryPassword ? '<div class="warga-request-marker">' + requested + temporaryPassword + '</div>' : '';
+      var dismissButton = user.reset_requested ? '<button type="button" class="btn btn-sm btn-outline-secondary btnDismissReset" data-id="' + escapeHtml(user.id) + '" data-name="' + safeName + '">Abaikan</button>' : '';
+      return '<tr' + (user.reset_requested ? ' class="warga-reset-requested"' : '') + '><td>' + ((currentPage - 1) * 15 + index + 1) + '</td>' +
+        '<td>' + safeName + markers + '</td>' +
+        '<td>' + escapeHtml(user.phone || '-') + '</td>' +
+        '<td>' + escapeHtml(user.email || '-') + '</td>' +
+        '<td>' + escapeHtml(user.created_at || '-') + '</td>' +
+        '<td><div class="d-flex gap-1 flex-wrap"><button type="button" class="btn btn-sm btn-outline-danger btnResetSandi" data-id="' + escapeHtml(user.id) + '" data-name="' + safeName + '" data-phone="' + safePhone + '">Reset Sandi</button>' + dismissButton + '</div></td></tr>';
+    }).join('');
+  }
+  function loadWarga(page) {
+    currentPage = page;
+    showEmpty('Memuat data...');
+    pageInfo.textContent = '';
+    prevButton.disabled = true;
+    nextButton.disabled = true;
+    var params = new URLSearchParams({ page: String(page) });
+    if (searchInput.value.trim()) params.set('q', searchInput.value.trim());
+    if (statusFilter) params.set('status', statusFilter);
+    fetch(API_BASE + '/admin/warga?' + params.toString(), { headers: hdrs(false) })
+      .then(function(response) {
+        return response.json().then(function(body) {
+          if (!response.ok) {
+            showRequestError(response, body);
+            throw new Error('Request failed');
+          }
+          return body;
+        });
+      })
+      .then(function(result) {
+        var users = result && Array.isArray(result.data) ? result.data : [];
+        currentPage = result.meta.current_page;
+        lastPage = result.meta.last_page;
+        total = result.meta.total;
+        updateRequestCount(result.meta.reset_requests);
+        if (currentPage > lastPage) {
+          loadWarga(lastPage);
+          return;
+        }
+        renderRows(users);
+        pageInfo.textContent = total ? 'Halaman ' + currentPage + ' dari ' + lastPage + ' (' + total + ' akun)' : '';
+        prevButton.disabled = currentPage <= 1;
+        nextButton.disabled = currentPage >= lastPage;
+      })
+      .catch(function(error) {
+        if (error.message !== 'Request failed') {
+          showAdminToast('Server tidak dapat dihubungi. Periksa koneksi Anda.', 'error');
+        }
+        showEmpty('Gagal memuat data.');
+      });
+  }
+  function makeDialog(titleText, isResult) {
+    var dialog = document.createElement('dialog');
+    dialog.className = 'warga-password-dialog';
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'wargaPasswordDialogTitle');
+    var panel = document.createElement('div');
+    panel.className = 'warga-password-panel';
+    var title = document.createElement('h3');
+    title.id = 'wargaPasswordDialogTitle';
+    title.className = 'warga-password-title';
+    title.textContent = titleText;
+    panel.appendChild(title);
+    dialog.appendChild(panel);
+    dialog.addEventListener('close', function() {
+      if (isResult) {
+        var secret = dialog.querySelector('.warga-temporary-password');
+        if (secret) secret.textContent = '';
+      }
+      dialog.remove();
+    });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    return { dialog: dialog, panel: panel };
+  }
+  function showConfirm(user, onConfirm) {
+    var refs = makeDialog('Reset Sandi Warga?', false);
+    var paragraph = document.createElement('p');
+    paragraph.className = 'warga-dialog-copy';
+    paragraph.appendChild(document.createTextNode('Sandi akun "'));
+    var name = document.createElement('strong');
+    name.textContent = user.name || '';
+    paragraph.appendChild(name);
+    paragraph.appendChild(document.createTextNode('" ('));
+    var phone = document.createElement('strong');
+    phone.textContent = user.phone || '-';
+    paragraph.appendChild(phone);
+    paragraph.appendChild(document.createTextNode(') akan diganti dengan sandi sementara dan semua sesi login warga ini akan diakhiri. Pastikan yang meminta reset benar-benar pemilik akun.'));
+    refs.panel.appendChild(paragraph);
+    var actions = document.createElement('div');
+    actions.className = 'warga-dialog-actions';
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'btn btn-outline-secondary';
+    cancel.textContent = 'Batal';
+    var confirm = document.createElement('button');
+    confirm.type = 'button';
+    confirm.className = 'btn btn-danger';
+    confirm.textContent = 'Ya, Reset Sandi';
+    actions.appendChild(cancel);
+    actions.appendChild(confirm);
+    refs.panel.appendChild(actions);
+    refs.dialog.addEventListener('click', function(event) {
+      if (event.target === refs.dialog) refs.dialog.close();
+    });
+    cancel.addEventListener('click', function() { refs.dialog.close(); });
+    confirm.addEventListener('click', function() {
+      refs.dialog.close();
+      onConfirm();
+    });
+  }
+  function showDismissConfirm(user, onConfirm) {
+    var refs = makeDialog('Abaikan Permintaan Reset?', false);
+    var paragraph = document.createElement('p');
+    paragraph.className = 'warga-dialog-copy';
+    paragraph.appendChild(document.createTextNode('Permintaan reset sandi dari "'));
+    var name = document.createElement('strong');
+    name.textContent = user.name || '';
+    paragraph.appendChild(name);
+    paragraph.appendChild(document.createTextNode('" akan dihapus tanpa mengubah sandinya.'));
+    refs.panel.appendChild(paragraph);
+    var actions = document.createElement('div');
+    actions.className = 'warga-dialog-actions';
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'btn btn-outline-secondary';
+    cancel.textContent = 'Batal';
+    var dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.className = 'btn btn-warning';
+    dismiss.textContent = 'Ya, Abaikan';
+    actions.appendChild(cancel);
+    actions.appendChild(dismiss);
+    refs.panel.appendChild(actions);
+    refs.dialog.addEventListener('click', function(event) {
+      if (event.target === refs.dialog) refs.dialog.close();
+    });
+    cancel.addEventListener('click', function() { refs.dialog.close(); });
+    dismiss.addEventListener('click', function() {
+      refs.dialog.close();
+      onConfirm();
+    });
+  }
+  function showResult(user, temporaryPassword) {
+    var refs = makeDialog('Sandi Sementara', true);
+    var passwordBox = document.createElement('div');
+    passwordBox.className = 'warga-password-box';
+    var password = document.createElement('code');
+    password.className = 'warga-temporary-password';
+    password.textContent = temporaryPassword;
+    passwordBox.appendChild(password);
+    refs.panel.appendChild(passwordBox);
+    var warning = document.createElement('p');
+    warning.className = 'warga-password-warning';
+    warning.textContent = 'Sandi ini hanya ditampilkan sekali. Salin atau kirim sekarang.';
+    refs.panel.appendChild(warning);
+    var actions = document.createElement('div');
+    actions.className = 'warga-dialog-actions warga-result-actions';
+    var copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'btn btn-outline-secondary';
+    copy.textContent = 'Salin';
+    var whatsapp = document.createElement('button');
+    whatsapp.type = 'button';
+    whatsapp.className = 'btn btn-success';
+    whatsapp.textContent = 'Kirim via WhatsApp';
+    whatsapp.disabled = !user.phone;
+    var done = document.createElement('button');
+    done.type = 'button';
+    done.className = 'btn btn-primary';
+    done.textContent = 'Selesai';
+    actions.appendChild(copy);
+    actions.appendChild(whatsapp);
+    actions.appendChild(done);
+    refs.panel.appendChild(actions);
+    copy.addEventListener('click', function() {
+      function fallbackCopy() {
+        var input = document.createElement('textarea');
+        input.value = password.textContent;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        refs.panel.appendChild(input);
+        input.select();
+        var copied = document.execCommand('copy');
+        input.remove();
+        if (!copied) throw new Error('Clipboard copy failed');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(password.textContent).then(function() {
+          showAdminToast('Sandi sementara berhasil disalin.', 'success');
+        }).catch(function() {
+          try {
+            fallbackCopy();
+            showAdminToast('Sandi sementara berhasil disalin.', 'success');
+          } catch(e) {
+            showAdminToast('Tidak dapat menyalin sandi. Silakan salin secara manual.', 'error');
+          }
+        });
+      } else {
+        try {
+          fallbackCopy();
+          showAdminToast('Sandi sementara berhasil disalin.', 'success');
+        } catch(e) {
+          showAdminToast('Tidak dapat menyalin sandi. Silakan salin secara manual.', 'error');
+        }
+      }
+    });
+    whatsapp.addEventListener('click', function() {
+      var phoneNumber = String(user.phone || '').replace(/\D/g, '');
+      if (phoneNumber.indexOf('0') === 0) phoneNumber = '62' + phoneNumber.slice(1);
+      else if (phoneNumber.indexOf('62') !== 0) phoneNumber = '62' + phoneNumber;
+      var message = 'Halo ' + (user.name || '') + ', sandi sementara akun EtalasePelemwatu Anda: ' + password.textContent + '. Silakan login lalu segera ganti sandi Anda.';
+      window.open('https://wa.me/' + phoneNumber + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
+    });
+    done.addEventListener('click', function() {
+      temporaryPassword = '';
+      refs.dialog.close();
+    });
+  }
+  function resetPassword(user) {
+    var buttons = tbody.querySelectorAll('.btnResetSandi');
+    buttons.forEach(function(button) { button.disabled = true; });
+    fetch(API_BASE + '/admin/warga/' + encodeURIComponent(user.id) + '/reset-password', {
+      method: 'POST',
+      headers: hdrs(true),
+      body: JSON.stringify({})
+    }).then(function(response) {
+      return response.json().then(function(body) {
+        if (!response.ok) {
+          showRequestError(response, body);
+          throw new Error('Request failed');
+        }
+        return body;
+      });
+    }).then(function(result) {
+      showResult(result.data, result.data.temporary_password);
+      loadWarga(currentPage);
+    }).catch(function(error) {
+      if (error.message !== 'Request failed') {
+        showAdminToast('Server tidak dapat dihubungi. Periksa koneksi Anda.', 'error');
+      }
+    }).then(function() {
+      buttons.forEach(function(button) { button.disabled = false; });
+    });
+  }
+  function dismissResetRequest(user) {
+    fetch(API_BASE + '/admin/warga/' + encodeURIComponent(user.id) + '/dismiss-reset', {
+      method: 'POST',
+      headers: hdrs(true),
+      body: JSON.stringify({})
+    }).then(function(response) {
+      return response.json().then(function(body) {
+        if (!response.ok) {
+          showRequestError(response, body);
+          throw new Error('Request failed');
+        }
+        return body;
+      });
+    }).then(function(result) {
+      showAdminToast(result.message || 'Permintaan reset diabaikan.', 'success');
+      loadWarga(currentPage);
+    }).catch(function(error) {
+      if (error.message !== 'Request failed') {
+        showAdminToast('Server tidak dapat dihubungi. Periksa koneksi Anda.', 'error');
+      }
+    });
+  }
+
+  tbody.addEventListener('click', function(event) {
+    var button = event.target.closest('.btnResetSandi, .btnDismissReset');
+    if (!button) return;
+    var user = {
+      id: button.getAttribute('data-id'),
+      name: button.getAttribute('data-name'),
+      phone: button.getAttribute('data-phone') || ''
+    };
+    if (button.classList.contains('btnDismissReset')) {
+      showDismissConfirm(user, function() { dismissResetRequest(user); });
+    } else {
+      showConfirm(user, function() { resetPassword(user); });
+    }
+  });
+  searchInput.addEventListener('input', function() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function() { loadWarga(1); }, 400);
+  });
+  filterAllButton.addEventListener('click', function() { setStatusFilter(''); });
+  filterRequestsButton.addEventListener('click', function() { setStatusFilter('permintaan'); });
+  prevButton.addEventListener('click', function() { if (currentPage > 1) loadWarga(currentPage - 1); });
+  nextButton.addEventListener('click', function() { if (currentPage < lastPage) loadWarga(currentPage + 1); });
+  document.querySelectorAll('[data-section="warga"],[data-tab-section="warga"]').forEach(function(button) {
+    button.addEventListener('click', function() { loadWarga(1); });
+  });
+  setInterval(function() {
+    var timeElements = tbody.querySelectorAll('.warga-request-time[data-iso]');
+    if (!timeElements.length) return;
+    timeElements.forEach(function(element) {
+      element.textContent = relativeRequestTime(element.getAttribute('data-iso'));
+    });
+  }, 60000);
+
+  var dialogStyles = document.createElement('style');
+  dialogStyles.textContent = '.warga-password-dialog{width:min(92vw,520px);max-width:520px;padding:0;border:1px solid var(--adm-card-border,#e2e8f0);border-radius:16px;background:var(--adm-card-bg,#fff);color:var(--adm-text-body,#1e293b);box-shadow:0 24px 70px rgba(0,0,0,.28)}.warga-password-dialog::backdrop{background:rgba(15,23,42,.62)}.warga-password-panel{padding:1.5rem}.warga-password-title{margin:0 0 1rem;color:var(--adm-text-title,#094a74);font-size:1.25rem;font-weight:800}.warga-dialog-copy{margin:0;color:var(--adm-text-body,#1e293b);line-height:1.65}.warga-dialog-copy strong{color:var(--adm-text-title,#094a74)}.warga-dialog-actions{display:flex;justify-content:flex-end;gap:.65rem;margin-top:1.5rem;flex-wrap:wrap}.warga-password-box{padding:1rem;border:1px solid var(--adm-card-border,#e2e8f0);border-radius:10px;background:rgba(100,116,139,.08);text-align:center}.warga-temporary-password{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1.35rem;font-weight:800;letter-spacing:.1em;color:var(--adm-text-title,#094a74);user-select:all;overflow-wrap:anywhere}.warga-password-warning{margin:1rem 0 0;color:var(--adm-text-muted,#64748b);font-size:.92rem}.warga-result-actions{justify-content:space-between}.warga-result-actions button{flex:1}.warga-password-dialog button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}.warga-reset-requested td{background:rgba(255,194,11,.08)!important}.warga-request-marker{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-top:.3rem}.warga-request-badge{display:inline-block;padding:.12rem .45rem;border-radius:20px;background:rgba(255,194,11,.22);color:var(--clr-orange,#9a6700);font-size:.72rem;font-weight:700}.warga-temp-badge{display:inline-block;padding:.12rem .45rem;border-radius:20px;background:rgba(59,130,246,.15);color:var(--adm-text-title,#094a74);font-size:.72rem;font-weight:700}.warga-request-time{color:var(--adm-text-muted,#64748b);font-size:.75rem}@media(max-width:520px){.warga-password-panel{padding:1.15rem}.warga-result-actions{flex-direction:column}.warga-result-actions button{width:100%}}';
+  document.head.appendChild(dialogStyles);
+  loadWarga(1);
+})(); /* end Akun Warga IIFE */
 
 /* ── Perangkat Desa CRUD ── */
 (function () {

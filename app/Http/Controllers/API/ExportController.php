@@ -63,10 +63,10 @@ class ExportController extends Controller
     /**
      * Cegah CSV/formula injection: awalan karakter berbahaya diberi tanda petik tunggal.
      */
-    private function sanitize(string $value): string
+    private function sanitize(?string $value): string
     {
-        if ($value === '') {
-            return $value;
+        if ($value === null || $value === '') {
+            return '';
         }
 
         $first = $value[0];

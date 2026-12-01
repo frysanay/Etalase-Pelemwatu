@@ -46,9 +46,18 @@
     var p = window.location.pathname;
     var isProfilPage   = p === '/profil-warga'   || p.endsWith('/profil-warga')   || p.endsWith('profil-warga.html');
     var isDaftarPage   = p === '/daftar-potensi' || p.endsWith('/daftar-potensi') || p.endsWith('daftar-potensi.html');
+    var isRegisterPage = p === '/register' || p.endsWith('/register') || p.endsWith('register.html') || p.endsWith('register.blade.php');
+    var isLogoutPage   = p.endsWith('/logout');
     if ((isProfilPage || isDaftarPage) && !isWargaLoggedIn()) {
       var next = isDaftarPage ? 'daftar-potensi' : 'profil-warga';
       window.location.replace('/register?next=' + next);
+      return;
+    }
+    if (isWargaLoggedIn()) {
+      var user = getWargaUser();
+      if (user && user.must_change_password === true && !isProfilPage && !isRegisterPage && !isLogoutPage) {
+        window.location.replace('/profil-warga');
+      }
     }
   }
 
@@ -72,7 +81,7 @@
               '<i class="bi bi-person-circle"></i>' +
               '<span class="ep-nav-user-name">' + firstName + '</span>' +
             '</button>' +
-            '<ul class="dropdown-menu dropdown-menu-end shadow-sm ep-user-menu">' +
+            '<ul class="dropdown-menu dropdown-menu-lg-end shadow-sm ep-user-menu">' +
               '<li class="ep-user-menu-header"><i class="bi bi-person-fill me-2"></i>' + safeName + '</li>' +
               '<li><hr class="dropdown-divider my-1"></li>' +
               '<li><a class="dropdown-item py-2" href="/profil-warga"><i class="bi bi-person me-2 text-primary"></i>Profil Saya</a></li>' +
@@ -89,7 +98,7 @@
             '<button class="ep-nav-user dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Masuk atau Daftar">' +
               '<i class="bi bi-person-circle"></i>' +
             '</button>' +
-            '<ul class="dropdown-menu dropdown-menu-end shadow-sm ep-user-menu">' +
+            '<ul class="dropdown-menu dropdown-menu-lg-end shadow-sm ep-user-menu">' +
               '<li><a class="dropdown-item py-2 fw-semibold" href="/register#tab-masuk"><i class="bi bi-box-arrow-in-right me-2 text-primary"></i>Masuk</a></li>' +
               '<li><a class="dropdown-item py-2" href="/register#tab-daftar"><i class="bi bi-person-plus me-2 text-success"></i>Daftar Akun</a></li>' +
             '</ul>' +

@@ -156,6 +156,30 @@
       padding: 0;
     }
     .auth-card-sub button:hover { text-decoration: underline; }
+    .auth-forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: -.4rem 0 .9rem;
+    }
+    .auth-forgot-link {
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--clr-orange,#F2630F);
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-forgot-link:hover { text-decoration: underline; }
+    .auth-forgot-link:focus-visible {
+      outline: 2px solid var(--clr-orange,#F2630F);
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+    .auth-forgot-back {
+      margin-top: .9rem;
+      text-align: right;
+    }
 
     /* ── Fields ── */
     .auth-field { margin-bottom: 1rem; }
@@ -469,12 +493,49 @@
                 <button type="button" class="btn-eye" data-target="loginPassword"><i class="bi bi-eye"></i></button>
               </div>
             </div>
+            <div class="auth-forgot-row">
+              <button type="button" class="auth-forgot-link" onclick="switchTab('lupa')">Lupa sandi?</button>
+            </div>
             <div id="recaptchaLogin"></div>
             <button type="submit" class="btn-auth" id="btnLogin">
               <i class="bi bi-box-arrow-in-right"></i>
               <span id="btnLoginText">Masuk</span>
             </button>
           </form>
+        </div>
+
+        <!-- PANE: LUPA SANDI -->
+        <div class="auth-pane" id="pane-lupa">
+          <div class="auth-card-title">Lupa sandi?</div>
+          <p class="auth-card-sub">Masukkan nomor HP atau email akun Anda. Permintaan akan diteruskan ke admin desa, yang akan mengirim sandi sementara lewat WhatsApp ke nomor yang terdaftar.</p>
+
+          <div class="auth-alert error" id="lupaAlert">
+            <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+            <span></span>
+          </div>
+          <div class="auth-alert success" id="lupaAlertOk">
+            <i class="bi bi-check-circle-fill flex-shrink-0"></i>
+            <span></span>
+          </div>
+
+          <form id="formLupa" novalidate>
+            <div class="auth-field">
+              <label>Nomor HP atau Email <span class="text-danger">*</span></label>
+              <div class="auth-input">
+                <input type="text" id="lupaId" maxlength="100" autocomplete="username" placeholder="08123456789 atau email@contoh.com">
+                <i class="bi bi-person fi"></i>
+              </div>
+              <div class="auth-hint">Gunakan nomor yang Anda daftarkan, mis. 08123456789.</div>
+            </div>
+            <div id="recaptchaLupa"></div>
+            <button type="submit" class="btn-auth" id="btnLupa">
+              <i class="bi bi-send"></i>
+              <span id="btnLupaText">Kirim Permintaan</span>
+            </button>
+          </form>
+          <div class="auth-forgot-back">
+            <button type="button" class="auth-forgot-link" onclick="switchTab('masuk')">Kembali ke halaman masuk</button>
+          </div>
         </div>
 
       </div><!-- /auth-card -->
@@ -557,11 +618,13 @@
   var RECAPTCHA_SITE_KEY = '{{ config('services.recaptcha.site_key') }}';
   var rcWidgetRegister = null;
   var rcWidgetLogin    = null;
+  var rcWidgetLupa     = null;
 
   function initRecaptcha() {
     if (!RECAPTCHA_SITE_KEY || typeof grecaptcha === 'undefined') return;
     rcWidgetRegister = grecaptcha.render('recaptchaRegister', { sitekey: RECAPTCHA_SITE_KEY });
     rcWidgetLogin    = grecaptcha.render('recaptchaLogin',    { sitekey: RECAPTCHA_SITE_KEY });
+    rcWidgetLupa     = grecaptcha.render('recaptchaLupa',     { sitekey: RECAPTCHA_SITE_KEY });
   }
 
   function getRecaptchaToken(widgetId) {
@@ -589,8 +652,9 @@
   function switchTab(tab) {
     document.getElementById('pane-daftar').classList.toggle('active', tab === 'daftar');
     document.getElementById('pane-masuk').classList.toggle('active',  tab === 'masuk');
+    document.getElementById('pane-lupa').classList.toggle('active',   tab === 'lupa');
     document.getElementById('tabBtnDaftar').classList.toggle('active', tab === 'daftar');
-    document.getElementById('tabBtnMasuk').classList.toggle('active',  tab === 'masuk');
+    document.getElementById('tabBtnMasuk').classList.toggle('active',  tab === 'masuk' || tab === 'lupa');
   }
 
   /* Toggle password */
@@ -612,7 +676,7 @@
     if (el) el.classList.add('show');
   }
   function clearAlerts() {
-    ['regAlert','regAlertOk','loginAlert','loginAlertOk'].forEach(function(id) {
+    ['regAlert','regAlertOk','loginAlert','loginAlertOk','lupaAlert','lupaAlertOk'].forEach(function(id) {
       var el = document.getElementById(id);
       if (el) el.classList.remove('show');
     });
@@ -732,10 +796,73 @@
     btn.disabled = false; txt.textContent = 'Masuk';
   });
 
+  /* LUPA SANDI */
+  document.getElementById('formLupa').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    clearAlerts();
+
+    var loginId = document.getElementById('lupaId').value.trim();
+    if (!loginId) return showAlert('lupaAlert', 'Nomor HP atau email wajib diisi.');
+
+    var login;
+    if (loginId.indexOf('@') !== -1) {
+      login = loginId.toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login)) {
+        return showAlert('lupaAlert', 'Format email tidak valid.');
+      }
+    } else {
+      login = normalizePhone(loginId);
+      if (!/^08[1-9][0-9]{7,10}$/.test(login)) {
+        return showAlert('lupaAlert', 'Nomor HP tidak valid. Contoh: 08123456789.');
+      }
+    }
+
+    var recaptchaToken = null;
+    if (RECAPTCHA_SITE_KEY) {
+      recaptchaToken = getRecaptchaToken(rcWidgetLupa);
+      if (!recaptchaToken) {
+        return showAlert('lupaAlert', 'Harap centang verifikasi reCAPTCHA terlebih dahulu.');
+      }
+    }
+
+    var btn = document.getElementById('btnLupa');
+    var txt = document.getElementById('btnLupaText');
+    btn.disabled = true; txt.textContent = 'Mengirim...';
+
+    try {
+      var body = { login: login };
+      if (RECAPTCHA_SITE_KEY) body.recaptcha_token = recaptchaToken;
+      var res = await fetch(API_BASE + '/warga/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      var data = await res.json();
+
+      if (res.ok && data.status === 'success') {
+        showAlert('lupaAlertOk', data.message);
+        document.getElementById('lupaId').value = '';
+        resetRecaptcha(rcWidgetLupa);
+      } else {
+        var msg = res.status === 429
+          ? 'Terlalu banyak permintaan. Coba lagi nanti.'
+          : ((data && data.message) || 'Permintaan gagal. Coba lagi.');
+        showAlert('lupaAlert', msg);
+        resetRecaptcha(rcWidgetLupa);
+      }
+    } catch(err) {
+      showAlert('lupaAlert', 'Server tidak dapat dihubungi. Coba lagi.');
+      resetRecaptcha(rcWidgetLupa);
+    } finally {
+      btn.disabled = false; txt.textContent = 'Kirim Permintaan';
+    }
+  });
+
   /* Auto open tab dari URL */
   (function() {
     var tab = new URLSearchParams(window.location.search).get('tab');
     if (tab === 'masuk') switchTab('masuk');
+    if (tab === 'lupa') switchTab('lupa');
   })();
 
   /* Navbar scroll behavior matching homepage */

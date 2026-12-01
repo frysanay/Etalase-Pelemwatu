@@ -137,8 +137,49 @@ class WargaAuthController extends Controller
                     'email' => $user->email,
                     'phone' => $user->phone,
                     'role' => $user->role,
+                    'must_change_password' => (bool) $user->must_change_password,
                 ],
             ],
+        ]);
+    }
+
+    /**
+     * POST /api/warga/forgot-password
+     * Ajukan permintaan reset sandi ke admin desa.
+     */
+    public function forgotPassword(Request $request)
+    {
+        if (! $this->verifyRecaptcha($request)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Verifikasi reCAPTCHA gagal. Silakan coba lagi.',
+            ], 422);
+        }
+
+        $data = $request->validate([
+            'login' => ['required', 'string', 'max:255'],
+        ], [
+            'login.required' => 'Email atau nomor HP wajib diisi.',
+        ]);
+
+        $login = trim($data['login']);
+        if (preg_match('/^(08|\+62)/', $login)) {
+            $phone = preg_replace('/^\+?62(?=8)/', '0', preg_replace('/[\s\-()]/', '', $login));
+            $user = User::where('phone', $phone)->where('role', 'warga')->first();
+        } else {
+            $user = User::whereRaw('LOWER(email) = ?', [strtolower($login)])
+                ->where('role', 'warga')
+                ->first();
+        }
+
+        if ($user && $user->password_reset_requested_at === null) {
+            $user->password_reset_requested_at = now();
+            $user->save();
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Jika nomor atau email terdaftar, permintaan reset sandi Anda telah diteruskan ke admin desa. Admin akan mengirim sandi sementara melalui WhatsApp ke nomor yang terdaftar.',
         ]);
     }
 
@@ -175,6 +216,7 @@ class WargaAuthController extends Controller
                     'email' => $user->email,
                     'phone' => $user->phone,
                     'role' => $user->role,
+                    'must_change_password' => (bool) $user->must_change_password,
                 ],
             ],
         ]);

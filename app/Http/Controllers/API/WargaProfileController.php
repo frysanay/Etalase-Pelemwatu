@@ -42,6 +42,7 @@ class WargaProfileController extends Controller
                 'email' => $user->email,
                 'phone' => $user->phone,
                 'role' => $user->role,
+                'must_change_password' => (bool) $user->must_change_password,
             ],
         ]);
     }
@@ -108,6 +109,8 @@ class WargaProfileController extends Controller
         }
 
         $user->password = Hash::make($data['password']);
+        $user->must_change_password = false;
+        $user->password_reset_requested_at = null;
         $user->save();
 
         // Cabut semua token lain

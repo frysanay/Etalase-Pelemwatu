@@ -13,7 +13,9 @@ use App\Http\Controllers\API\ProfileController;
 use App\Http\Controllers\API\SettingController;
 use App\Http\Controllers\API\StatsController;
 use App\Http\Controllers\API\UploadController;
+use App\Http\Controllers\API\WargaAkunController;
 use App\Http\Controllers\API\WargaAuthController;
+use App\Http\Controllers\API\WargaNotifikasiController;
 use App\Http\Controllers\API\WargaPotensiController;
 use App\Http\Controllers\API\WargaProfileController;
 use Illuminate\Support\Facades\Route;
@@ -66,6 +68,10 @@ Route::middleware('auth:sanctum')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::get('/admin/warga', [WargaAkunController::class, 'index']);
+    Route::post('/admin/warga/{id}/reset-password', [WargaAkunController::class, 'resetPassword'])->middleware('throttle:20,1');
+    Route::post('/admin/warga/{id}/dismiss-reset', [WargaAkunController::class, 'dismissResetRequest'])->middleware('throttle:20,1');
+
     Route::get('/admin/deletion-requests', [PotensiReviewController::class, 'deletionRequests']);
     Route::post('/admin/deletion-requests/{id}/approve', [PotensiReviewController::class, 'approveDeletion']);
     Route::post('/admin/deletion-requests/{id}/reject', [PotensiReviewController::class, 'rejectDeletion']);
@@ -107,6 +113,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
 */
 Route::post('/warga/register', [WargaAuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/warga/login', [WargaAuthController::class, 'login'])->middleware('throttle:warga-login');
+Route::post('/warga/forgot-password', [WargaAuthController::class, 'forgotPassword'])->middleware('throttle:warga-forgot');
 
 /*
 |--------------------------------------------------------------------------
@@ -117,6 +124,8 @@ Route::middleware(['auth:sanctum', 'role:warga'])->group(function () {
     Route::get('/warga/profile', [WargaProfileController::class, 'show']);
     Route::post('/warga/profile', [WargaProfileController::class, 'update']);
     Route::put('/warga/password', [WargaProfileController::class, 'changePassword']);
+    Route::get('/warga/notifikasi', [WargaNotifikasiController::class, 'index']);
+    Route::post('/warga/notifikasi/baca', [WargaNotifikasiController::class, 'tandaiDibaca']);
 
     Route::get('/warga/potensi', [WargaPotensiController::class, 'index']);
     Route::get('/warga/potensi/{id}', [WargaPotensiController::class, 'show']);

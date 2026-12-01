@@ -10,6 +10,7 @@ use App\Models\PotensiImage;
 use App\Services\ImageOptimizer;
 use App\Services\MediaStorage;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PotensiController extends Controller
 {
@@ -20,7 +21,9 @@ class PotensiController extends Controller
         // Pengunjung publik hanya melihat yang sudah disetujui; hanya admin (role=admin) melihat semua.
         $authUser = $request->user('sanctum');
         $isAdmin = $authUser && $authUser->role === 'admin';
-        if (! $isAdmin) {
+        if ($isAdmin) {
+            $query->with('owner:id,name,phone');
+        } else {
             $query->whereIn('status', Potensi::STATUS_PUBLIK);
         }
 
@@ -76,11 +79,7 @@ class PotensiController extends Controller
     public function store(Request $request)
     {
         // a. Normalisasi sebelum validasi
-        $wa = $request->input('whatsapp');
-        if (! is_null($wa)) {
-            $wa = preg_replace('/[\s\-()]/', '', $wa);
-            $wa = preg_replace('/^\+?62(?=8)/', '0', $wa);
-        }
+        $wa = $this->normalizeWhatsapp($request->input('whatsapp'));
 
         $email = $request->input('email');
         if (! is_null($email)) {
@@ -109,28 +108,7 @@ class PotensiController extends Controller
             'longitude' => 'nullable|numeric|between:-180,180',
             'images' => 'nullable|array|max:3',
             'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
-        ], [
-            'name.required' => 'Nama potensi wajib diisi.',
-            'name.min' => 'Nama potensi minimal 3 karakter.',
-            'name.max' => 'Nama potensi maksimal 100 karakter.',
-            'owner_name.required' => 'Nama lengkap wajib diisi.',
-            'owner_name.min' => 'Nama lengkap minimal 3 huruf.',
-            'owner_name.regex' => 'Nama lengkap hanya boleh berisi huruf.',
-            'category_id.exists' => 'Kategori yang dipilih tidak valid.',
-            'whatsapp.required' => 'Nomor telepon wajib diisi.',
-            'whatsapp.regex' => 'Nomor telepon tidak valid. Contoh: 08123456789.',
-            'address.required' => 'Alamat rumah wajib diisi.',
-            'address.min' => 'Alamat rumah minimal 10 karakter.',
-            'description.required' => 'Deskripsi wajib diisi.',
-            'description.min' => 'Deskripsi minimal 20 karakter.',
-            'description.max' => 'Deskripsi maksimal 1000 karakter.',
-            'description.not_regex' => 'Deskripsi mengandung huruf yang diulang-ulang, mohon ditulis dengan kalimat yang jelas.',
-            'email.email' => 'Format email tidak valid. Contoh: nama@gmail.com.',
-            'images.max' => 'Maksimal 3 foto yang dapat diunggah.',
-            'images.*.image' => 'File yang diunggah harus berupa gambar.',
-            'images.*.mimes' => 'Format foto tidak didukung. Gunakan JPG, PNG, atau WebP.',
-            'images.*.max' => 'Ukuran foto maksimal 2 MB.',
-        ]);
+        ], $this->validationMessages());
 
         // d. Pendaftaran warga selalu menunggu verifikasi admin
         $validated['status'] = 'pending';
@@ -167,9 +145,12 @@ class PotensiController extends Controller
 
     public function show(Request $request, $id)
     {
-        $potensi = Potensi::with('category', 'images')->find($id);
-
         $isAdmin = $request->user('sanctum') && $request->user('sanctum')->role === 'admin';
+        $query = Potensi::with('category', 'images');
+        if ($isAdmin) {
+            $query->with('owner:id,name,phone');
+        }
+        $potensi = $query->find($id);
 
         if (! $potensi || (! $isAdmin && ! in_array($potensi->status, Potensi::STATUS_PUBLIK, true))) {
             return response()->json(['status' => 'error', 'message' => 'Potensi tidak ditemukan'], 404);
@@ -196,9 +177,15 @@ class PotensiController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Potensi tidak ditemukan'], 404);
         }
 
+        if ($request->has('whatsapp') && is_string($request->input('whatsapp'))) {
+            $request->merge([
+                'whatsapp' => $this->normalizeWhatsapp($request->input('whatsapp')),
+            ]);
+        }
+
         $data = $request->validate([
             'name' => 'sometimes|required|string|min:3|max:100',
-            'owner_name' => ['sometimes', 'required', 'string', 'min:3', 'max:100', 'regex:/^[\p{L}\s.\'\-]+$/u'],
+            'owner_name' => ['sometimes', 'required', 'string', 'min:3', 'max:100', 'regex:/^[\p{L}\s.\'\x{2019}\-]+$/u'],
             'category_id' => 'sometimes|nullable|integer|exists:categories,id',
             'whatsapp' => ['sometimes', 'required', 'regex:/^08[1-9][0-9]{7,10}$/'],
             'address' => 'sometimes|required|string|min:10|max:255',
@@ -210,8 +197,15 @@ class PotensiController extends Controller
             'latitude' => 'sometimes|nullable|numeric|between:-90,90',
             'longitude' => 'sometimes|nullable|numeric|between:-180,180',
             'status' => 'sometimes|required|in:approved,pending,rejected',
-            'rejection_reason' => 'sometimes|nullable|string|max:1000',
-        ]);
+            'rejection_reason' => [
+                Rule::requiredIf($request->input('status') === 'rejected' && $potensi->status !== 'rejected'),
+                'nullable',
+                'string',
+                'max:1000',
+            ],
+        ], array_merge($this->validationMessages(), [
+            'rejection_reason.required' => 'Alasan penolakan wajib diisi.',
+        ]));
 
         // Perubahan status oleh admin dicatat sebagai hasil review.
         if (isset($data['status']) && $data['status'] !== $potensi->status) {
@@ -231,6 +225,43 @@ class PotensiController extends Controller
             'message' => 'Potensi berhasil diperbarui',
             'data' => $potensi->fresh(['category', 'images']),
         ]);
+    }
+
+    private function normalizeWhatsapp(?string $wa): ?string
+    {
+        if ($wa === null) {
+            return null;
+        }
+
+        $wa = preg_replace('/[\s\-()]/', '', $wa);
+
+        return preg_replace('/^\+?62(?=8)/', '0', $wa);
+    }
+
+    private function validationMessages(): array
+    {
+        return [
+            'name.required' => 'Nama potensi wajib diisi.',
+            'name.min' => 'Nama potensi minimal 3 karakter.',
+            'name.max' => 'Nama potensi maksimal 100 karakter.',
+            'owner_name.required' => 'Nama lengkap wajib diisi.',
+            'owner_name.min' => 'Nama lengkap minimal 3 huruf.',
+            'owner_name.regex' => 'Nama lengkap hanya boleh berisi huruf.',
+            'category_id.exists' => 'Kategori yang dipilih tidak valid.',
+            'whatsapp.required' => 'Nomor telepon wajib diisi.',
+            'whatsapp.regex' => 'Nomor telepon tidak valid. Contoh: 08123456789.',
+            'address.required' => 'Alamat rumah wajib diisi.',
+            'address.min' => 'Alamat rumah minimal 10 karakter.',
+            'description.required' => 'Deskripsi wajib diisi.',
+            'description.min' => 'Deskripsi minimal 20 karakter.',
+            'description.max' => 'Deskripsi maksimal 1000 karakter.',
+            'description.not_regex' => 'Deskripsi mengandung huruf yang diulang-ulang, mohon ditulis dengan kalimat yang jelas.',
+            'email.email' => 'Format email tidak valid. Contoh: nama@gmail.com.',
+            'images.max' => 'Maksimal 3 foto yang dapat diunggah.',
+            'images.*.image' => 'File yang diunggah harus berupa gambar.',
+            'images.*.mimes' => 'Format foto tidak didukung. Gunakan JPG, PNG, atau WebP.',
+            'images.*.max' => 'Ukuran foto maksimal 2 MB.',
+        ];
     }
 
     public function destroy($id)

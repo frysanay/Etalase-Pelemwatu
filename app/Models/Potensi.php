@@ -32,7 +32,12 @@ class Potensi extends Model
         'reviewed_by',
         'reviewed_at',
         'rejection_reason',
+        'warga_seen_review_at',
         'deletion_requested_at',
+    ];
+
+    protected $casts = [
+        'warga_seen_review_at' => 'datetime',
     ];
 
     public function owner()

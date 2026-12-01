@@ -707,6 +707,21 @@ body.admin-page {
   padding: 1.5rem;
 }
 
+/* Pratinjau verifikasi mengikuti warna tema admin. */
+.admin-card .preview-label {
+  color: var(--adm-text-muted);
+}
+.admin-card .preview-value {
+  color: var(--adm-text-body);
+}
+.admin-card .preview-card {
+  background: var(--adm-pill-bg);
+  border-color: var(--adm-card-border);
+}
+.admin-card .preview-card p {
+  color: var(--adm-text-body) !important;
+}
+
 /* Toolbar Controls */
 .potensi-toolbar {
   display: flex !important;
@@ -1540,6 +1555,9 @@ a.btn-tambah-potensi:hover {
 [data-theme="dark"] .status-pending {
   background: rgba(251, 191, 36, 0.2) !important;
   color: #fbbf24 !important;
+}
+[data-theme="dark"] #adm-reject-err {
+  color: var(--adm-text-body) !important;
 }
 [data-theme="dark"] .status-rejected {
   background: rgba(248, 113, 113, 0.2) !important;
